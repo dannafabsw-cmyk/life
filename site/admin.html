@@ -160,7 +160,7 @@ function paint(s, fillForm) {
   $('fFees').textContent = sol(s.totals.feesClaimedSol);
   const yn = (el, ok) => { el.textContent = ok ? 'Set' : 'Missing'; el.className = 'sm ' + (ok ? 'yes' : 'no'); };
   const miss = [!s.hasKey && 'PRIVATE_KEY', !s.hasRpc && 'RPC_URL'].filter(Boolean);
-  $('fKey').textContent = miss.length ? miss.join(' and ') + ' missing' : 'Ready'; $('fKey').className = 'sm ' + (miss.length ? 'no' : 'yes');
+  $('fKey').textContent = miss.length ? miss.join(' and ') + ' missing' : 'Ready' + (s.rpcCount > 1 ? ' · RPC ' + s.rpcActive + ' of ' + s.rpcCount + ' (' + s.rpcHost + ')' : ''); $('fKey').className = 'sm ' + (miss.length ? 'no' : 'yes');
   $('fWallet').textContent = s.wallet || '–';
   $('fCoins').textContent = s.tradedCoins.length ? s.tradedCoins.map((x) => '$' + x).join(', ') + ' (of ' + s.trackedCoins + ' tracked)' : 'None above the floor (of ' + s.trackedCoins + ' tracked)';
 

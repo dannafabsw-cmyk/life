@@ -57,7 +57,35 @@ function loadWallet() {
   return Keypair.fromSecretKey(bytes);
 }
 const wallet = loadWallet();
-const conn = RPC_URL ? new Connection(RPC_URL, 'confirmed') : null;
+// RPC_URL can hold several RPC links separated by commas. The bot uses the first one and moves to the
+// next when a call fails because that RPC is down, rate limited or out of credits. After 15 minutes on a
+// backup it goes back to the first one.
+const RPC_URLS = [...new Set(String(RPC_URL || '').split(/[\s,]+/).map((u) => u.trim()).filter((u) => /^https?:\/\//i.test(u)))];
+const rpcName = (u) => { try { return new URL(u).host; } catch { return 'rpc'; } };   // host only, so API keys never reach the log
+const rpc = { list: RPC_URLS.map((u) => new Connection(u, 'confirmed')), at: 0, since: 0 };
+const RPC_BACK_MS = 15 * 60000;
+// Errors that mean "this RPC can't serve us right now", not "this transaction failed".
+const rpcDown = (e) => /\b(401|402|403|408|429|500|502|503|504)\b|rate.?limit|too many requests|credit|quota|exceeded your|limit reached|fetch failed|ECONNRESET|ECONNREFUSED|ETIMEDOUT|ENOTFOUND|EAI_AGAIN|socket hang up|network/i.test(String(e && (e.message || e)));
+function useRpc(i, why) {
+  if (i === rpc.at) return;
+  log(`RPC: ${why}, switching to ${rpcName(RPC_URLS[i])} (${i + 1} of ${RPC_URLS.length})`);
+  rpc.at = i; rpc.since = Date.now();
+}
+// Every RPC call goes through here: try the current RPC, and on an RPC-side failure try each other one once.
+async function rpcCall(method, args) {
+  if (rpc.at !== 0 && Date.now() - rpc.since > RPC_BACK_MS) useRpc(0, 'trying the first RPC again');
+  let last;
+  for (let n = 0; n < rpc.list.length; n++) {
+    const i = (rpc.at + n) % rpc.list.length;
+    try {
+      const out = await rpc.list[i][method](...args);
+      if (i !== rpc.at) useRpc(i, `${rpcName(RPC_URLS[rpc.at])} failed (${String(last && last.message || last).slice(0, 80)})`);
+      return out;
+    } catch (e) { last = e; if (!rpcDown(e) || rpc.list.length === 1) throw e; }
+  }
+  throw last;
+}
+const conn = rpc.list.length ? new Proxy({}, { get: (_, method) => (...args) => rpcCall(method, args) }) : null;
 const canGoLive = () => Boolean(wallet && conn);   // trading needs the wallet key and an RPC
 
 const LOGS = [];
@@ -433,7 +461,7 @@ async function adminState() {
   }
   return {
     settings: cfg, rules: RULES, siteUrl: SITE_URL || (ADMIN_HOST ? '' : '/'),
-    hasKey: Boolean(wallet), hasRpc: Boolean(conn), canGoLive: canGoLive(), tradingOn: !off(),
+    hasKey: Boolean(wallet), hasRpc: Boolean(conn), rpcCount: RPC_URLS.length, rpcActive: RPC_URLS.length ? rpc.at + 1 : 0, rpcHost: RPC_URLS.length ? rpcName(RPC_URLS[rpc.at]) : '', canGoLive: canGoLive(), tradingOn: !off(),
     wallet: wallet ? wallet.publicKey.toBase58() : '', balanceSol: balCache.sol,
     totals: state.totals, nextBeatAt: state.nextBeatAt, nextCycleAt: state.nextCycleAt,
     tradedCoins: eligible(state.market, rules()).map((c) => c.symbol), trackedCoins: state.market.length,

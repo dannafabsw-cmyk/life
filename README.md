@@ -43,7 +43,8 @@ link, and read the bot's log. How it trades is automatic: the defaults below, wh
 variables can still tune. The coin list and market caps refresh every minute; fees are claimed every
 `CYCLE_MINUTES`.
 The wallet key and RPC are only ever set as environment variables; the panel just shows whether
-they are set. Five wrong passwords lock sign-in for 15 minutes.
+they are set. `RPC_URL` can list several RPCs separated by commas; if one is down, rate limited or out of
+credits the bot moves to the next, and tries the first again after 15 minutes. Five wrong passwords lock sign-in for 15 minutes.
 
 Coins paired with something other than SOL (for example the ones paired with $BEAT) are skipped,
 because the trades go in with SOL.
