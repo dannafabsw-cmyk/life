@@ -4,15 +4,19 @@ $LIFELINE creator fees keep Heartbeat coins trading. On every beat Lifeline buys
 coin in line. A few beats later it sells part of that buy back and keeps the rest, so every coin
 ends up with more bought than sold. Nothing is burned. Every buy and every sell is listed on the site.
 
+$LIFELINE is paired with $BEAT, so its creator fees arrive in $BEAT. The bot sells that $BEAT for SOL
+and trades with the SOL.
+
 ## What it does
 
 Every `CYCLE_MINUTES` (default 10):
 
-1. Claims the pump.fun creator fees of the Lifeline wallet.
+1. Claims the creator fees of the Lifeline wallet, then sells all the $BEAT in the wallet for SOL
+   (anything worth 0.01 SOL or more). Each of these swaps is listed on the site as "Fees to SOL".
 2. Reads every coin from Heartbeat's own list (`https://hrtbt.fun/api/coins`), so new Heartbeat
    launches are picked up without you touching anything.
 3. Keeps the coins that have their Heartbeat fee lock in place, trade against SOL, and are worth at
-   least `MIN_MCAP_USD`. `$BEAT` and `$LIFELINE` are skipped.
+   least `MIN_MCAP_USD`. `$BEAT` and `$LIFELINE` are never bought.
 
 Every `PULSE_SECONDS` (default 30), one beat:
 
@@ -22,6 +26,14 @@ Every `PULSE_SECONDS` (default 30), one beat:
    first. If the wallet doesn't have that much above `RESERVE_SOL`, it waits for more fees.
 
 The site and its live `data.json` are served on `PORT`. Pages: `/`, `/how`, `/coins`, `/trades`.
+
+## Admin panel
+
+Set `ADMIN_PASSWORD` and open `/admin`. From there you can switch between test mode and live, pause,
+change the pulse settings, set the $LIFELINE contract address and X link, claim fees now, and read the
+bot's log. Settings saved there are kept in `DATA_DIR` and win over the environment variables.
+The wallet key and RPC are only ever set as environment variables; the panel just shows whether
+they are set. Five wrong passwords lock sign-in for 15 minutes.
 
 Coins paired with something other than SOL (for example the ones paired with $BEAT) are skipped,
 because the trades go in with SOL.
@@ -49,7 +61,8 @@ Open http://localhost:3000 for the site. A dry run prints the beats it would mak
   would sell back 60% of the earlier MM buy
 ```
 
-When the dry run prints the buys you expect, set `PRIVATE_KEY`, `LIFELINE_MINT` and `DRY_RUN=false`.
+When the dry run prints the buys you expect, set `PRIVATE_KEY` and `RPC_URL` as variables, then press
+Go live in the admin panel.
 
 ## Before going live
 
@@ -64,8 +77,9 @@ When the dry run prints the buys you expect, set `PRIVATE_KEY`, `LIFELINE_MINT` 
 - Trades are built by PumpPortal's local trade API (0.5% fee per trade), signed on your machine and
   sent through your own RPC. Your key never leaves the process.
 - If Heartbeat's list can't be reached, the bot reuses the last list it loaded.
-- If the fee claim does not pick up fees from a graduated $LIFELINE, claim on pump.fun and set
-  `CLAIM_FEES=false`; the bot then spends whatever lands in the wallet.
+- The automatic fee claim goes through PumpPortal and has not been checked against a coin paired
+  with $BEAT. If the log shows `fee claim skipped`, claim on pump.fun by hand and turn the automatic
+  claim off in the admin panel; the bot still sells whatever $BEAT lands in the wallet.
 
 ## Deploy (Railway or any Node host)
 
@@ -75,6 +89,7 @@ the site and the bot are the same process.
 
 ## Files
 
-- `lifeline.mjs` the bot and the site server
+- `lifeline.mjs` the bot, the site server and the admin panel's API
+- `settings.mjs` the settings the admin panel can change and their limits
 - `plan.mjs` which coins get traded, the rotation and the sell-back size (pure logic, covered by `test.mjs`)
-- `site/` the website, logo and marks
+- `site/` the website (`index.html`), the admin panel (`admin.html`), logo and marks

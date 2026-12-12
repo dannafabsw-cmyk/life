@@ -4,195 +4,248 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Lifeline</title>
-<meta name="claude:search" content="Lifeline is the website for the $LIFELINE coin on Solana. Its creator fees buy coins launched on Heartbeat, and the page shows a moving pulse monitor made of bars, live totals, the coins being supported, and every buy with its transaction, each on its own page. Buys and sells both listed. Light grey and black, in the style of a medical monitor.">
-<link rel="icon" href="mark-black.svg">
+<meta name="description" content="Lifeline keeps Heartbeat coins trading. $LIFELINE is paired with $BEAT, and its creator fees buy the next Heartbeat coin on every beat, sell part back and keep the rest.">
+<meta name="claude:search" content="Lifeline is the website for the $LIFELINE coin on Solana. Its creator fees keep coins launched on Heartbeat trading. The home page is a live instrument: big totals, a countdown to the next beat, a moving pulse monitor made of bars, the coins in rotation and a live feed of buys and sells. Separate pages for how it works, coins and every trade. Light grey and black, like a medical monitor.">
+<link rel="icon" href="/mark-black.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
-:root{ /* one 1160px column. Logo world: off-white field, black bars, one red for "live", one green for buys */
-  --bg:#F3F4F6; --card:#FFFFFF; --ink:#0A0A0A; --ink2:#3D4148; --mute:#7C818A; --line:#E1E3E7; --live:#E5484D; --buy:#0E9867; --sell:#D4573B;
+/* Lifeline is an instrument, not a brochure: one flat off-white field, black type, hairlines instead of boxes,
+   numbers in mono with the decimals dimmed. Green and red only ever mean buy and sell. Red dot = live. */
+:root{
+  --bg:#F3F4F6; --ink:#0A0A0B; --ink2:#3D4148; --mute:#7C818A; --faint:#B4B8BF; --line:#DFE1E5; --line2:#E9EBEE;
+  --buy:#0E9867; --sell:#D4573B; --live:#E5484D;
   --sans:"Geist",system-ui,-apple-system,"Segoe UI",sans-serif; --mono:"Geist Mono",ui-monospace,"SF Mono",Menlo,monospace;
+  --pad:clamp(16px,2.8vw,38px); --head:60px;
   color-scheme:light;
 }
-*{box-sizing:border-box} html,body{margin:0} [hidden]{display:none!important}
-body{background:var(--bg);color:var(--ink);font:16px/1.55 var(--sans);-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
-.wrap{max-width:1160px;margin:0 auto;padding:0 24px} @media (max-width:520px){.wrap{padding:0 16px}}
-a{color:inherit} .mono{font-family:var(--mono);font-variant-numeric:tabular-nums} .dim{color:var(--mute)}
-h2{font-size:clamp(26px,3.2vw,36px);line-height:1.1;letter-spacing:-.025em;font-weight:600;margin:0;text-wrap:balance}
+*{box-sizing:border-box} html,body{margin:0;height:100%} [hidden]{display:none!important}
+body{background:var(--bg);color:var(--ink);font:15px/1.5 var(--sans);-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;
+  display:flex;flex-direction:column;min-height:100vh;min-height:100dvh}
+a{color:inherit;text-decoration:none}
+.mono{font-family:var(--mono);font-variant-numeric:tabular-nums}
+.wrap{width:100%;max-width:1560px;margin:0 auto;padding:0 var(--pad)}
 :focus-visible{outline:2px solid var(--ink);outline-offset:3px;border-radius:6px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* top bar */
+.top{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 90%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.bar{display:flex;align-items:center;gap:32px;height:var(--head)}
+.brand{display:flex;align-items:center;gap:9px;font-weight:600;font-size:17px;letter-spacing:-.02em}
+.brand img{width:26px;height:26px;display:block}
+.nav{display:flex;gap:24px} .nav a{color:var(--mute);font-size:14.5px;transition:color .12s;white-space:nowrap} .nav a:hover{color:var(--ink)}
+.nav a[aria-current="page"]{color:var(--ink);font-weight:500}
+.acts{margin-left:auto;display:flex;align-items:center;gap:8px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:36px;padding:0 14px;border-radius:999px;font:500 14px var(--sans);
+  border:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer;white-space:nowrap;transition:border-color .12s,background .12s}
+.btn:hover{border-color:#B9BDC4} .btn.solid{background:var(--ink);color:#fff;border-color:var(--ink)} .btn.solid:hover{background:#2A2C30}
+.btn[aria-disabled="true"]{pointer-events:none;opacity:.5}
+.ca{font-family:var(--mono);font-size:12.5px;border-radius:8px} .ca b{font-weight:500} .ca span{color:var(--mute)}
+@media (max-width:760px){.nav{gap:16px}.nav a{font-size:14px}.bar{gap:18px}.acts .hide-s{display:none}}
+@media (max-width:480px){.brand span{display:none}.nav{gap:12px}.nav a{font-size:13px}.bar{gap:12px}.btn.solid{padding:0 12px}}
+
+/* pages */
+main{flex:1;display:flex;flex-direction:column}
+[data-page]{display:none} [data-page].on{display:block}
+.pt{font-size:clamp(34px,4.4vw,54px);line-height:1.05;letter-spacing:-.035em;font-weight:500;margin:0;text-wrap:balance}
+.ps{margin:10px 0 0;color:var(--mute);max-width:60ch}
+.page{padding-top:clamp(20px,3vw,34px);padding-bottom:64px}
+.label{font-size:13px;color:var(--mute)}
+
+/* big numbers: mono, decimals dimmed, small unit */
+.num{display:block;font:500 clamp(30px,4vw,54px)/1.02 var(--mono);letter-spacing:-.045em;font-variant-numeric:tabular-nums;white-space:nowrap}
+.num i{font-style:normal;color:var(--faint)} .num small{font-size:.32em;letter-spacing:0;color:var(--mute);margin-left:.5em;font-weight:400}
+.sub{display:block;margin-top:8px;font:12.5px/1.4 var(--mono);color:var(--mute)}
+
+/* ---------- home ---------- */
+.home.on{display:flex;flex-direction:column;flex:1;padding-top:clamp(14px,2.2vw,26px);padding-bottom:18px;gap:clamp(22px,3.4vh,40px)}
+.hero{display:flex;justify-content:space-between;align-items:flex-end;gap:32px;flex-wrap:wrap}
+.pill{display:inline-flex;align-items:center;gap:8px;font:12.5px var(--mono);color:var(--mute)}
+.pill .dot{width:7px;height:7px;border-radius:50%;background:var(--faint)}
+.pill.live{color:var(--ink2)} .pill.live .dot{background:var(--live);animation:ping 1.4s infinite}
+@keyframes ping{0%{box-shadow:0 0 0 0 rgba(229,72,77,.45)}70%{box-shadow:0 0 0 7px rgba(229,72,77,0)}100%{box-shadow:0 0 0 0 rgba(229,72,77,0)}}
+.hero h1{font-size:clamp(36px,5vw,68px);line-height:.98;letter-spacing:-.045em;font-weight:600;margin:14px 0 20px;max-width:13ch;text-wrap:balance}
+.cta{display:flex;gap:8px;flex-wrap:wrap} .cta .btn{height:42px;padding:0 18px;font-size:14.5px}
+.preview{margin:14px 0 0;font-size:12.5px;color:var(--mute);max-width:56ch}
+.beat{min-width:230px} .beat .num{font-size:clamp(40px,5vw,64px)}
+.segs{display:flex;gap:5px;margin-top:12px} .segs i{flex:1;height:3px;border-radius:2px;background:var(--line)} .segs i.on{background:var(--ink)}
+
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:24px 32px}
+@media (max-width:1040px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+.board{flex:1;display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:clamp(24px,3.5vw,56px);min-height:260px}
+.monitor{display:flex;flex-direction:column;min-width:0;border-top:1px solid var(--line)}
+.scope{position:relative;flex:1;min-height:200px} .scope canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.rot{display:flex;align-items:center;gap:8px 18px;flex-wrap:wrap;padding-top:12px;border-top:1px solid var(--line);font:12.5px var(--mono);color:var(--mute);min-height:38px}
+.rot a{display:inline-flex;align-items:center;gap:7px;color:var(--ink2)} .rot a::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--faint)}
+.rot a.next{color:var(--ink);font-weight:500} .rot a.next::before{background:var(--live)}
+.feed{display:flex;flex-direction:column;min-width:0;border-top:1px solid var(--line)}
+.feedhead{display:flex;justify-content:space-between;align-items:baseline;padding:12px 0 6px}
+.feedhead a{font-size:13px;color:var(--mute);border-bottom:1px solid var(--line)} .feedhead a:hover{color:var(--ink);border-color:var(--ink)}
+.rows{flex:1;overflow:hidden;font:12.5px/1 var(--mono);font-variant-numeric:tabular-nums}
+.r{display:grid;grid-template-columns:66px 62px minmax(0,1fr) auto;gap:10px;align-items:center;height:28px;color:var(--ink2)}
+.r .t{color:var(--mute)} .r .c{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.r .s{display:inline-flex;align-items:center;gap:6px;font-weight:500;color:var(--ink)}
+.tri{width:0;height:0;border-left:4px solid transparent;border-right:4px solid transparent;display:inline-block}
+.tri.b{border-bottom:7px solid var(--buy)} .tri.s{border-top:7px solid var(--sell)}
+.sq{width:7px;height:7px;background:var(--ink);display:inline-block}
+.pos{color:var(--buy)} .neg{color:var(--sell)}
+.none{color:var(--mute);font:14px/1.5 var(--sans);padding:18px 0}
+@media (max-width:980px){.board{grid-template-columns:1fr}.scope{min-height:150px}.rows{max-height:280px}.beat{min-width:0}}
+
+/* ---------- how it works ---------- */
+.steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:36px 32px;list-style:none;margin:44px 0 0;padding:0}
+.step{border-top:1px solid var(--ink);padding-top:16px;min-width:0}
+.step .n{font:12.5px var(--mono);color:var(--mute)}
+.step svg{width:44px;height:30px;display:block;margin:18px 0 16px}
+.step h3{margin:0 0 6px;font-size:18px;font-weight:600;letter-spacing:-.015em} .step p{margin:0;color:var(--ink2);max-width:34ch}
+.spec{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:24px 32px;margin-top:64px;padding-top:22px;border-top:1px solid var(--line)}
+.spec .num{font-size:clamp(24px,2.8vw,36px)} .spec .num small{font-size:.42em}
+@media (max-width:980px){.steps,.spec{grid-template-columns:repeat(2,minmax(0,1fr))}} @media (max-width:520px){.steps{grid-template-columns:1fr}}
+
+/* ---------- coins ---------- */
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:28px 40px;margin-top:36px}
+.coin{display:block;border-top:1px solid var(--ink);padding-top:14px;min-width:0}
+.coin:hover .nm{text-decoration:underline;text-underline-offset:3px}
+.chead{display:flex;align-items:center;gap:10px;min-width:0}
+.av{width:28px;height:28px;border-radius:50%;flex:none;background:var(--line2);display:grid;place-items:center;font:600 10.5px var(--sans);color:var(--ink2);overflow:hidden}
+.av img{width:100%;height:100%;object-fit:cover;display:block}
+.nm{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis} .sym{font:12.5px var(--mono);color:var(--mute);white-space:nowrap}
+.mc{margin-left:auto;font:500 20px/1 var(--mono);letter-spacing:-.03em}
+.split{display:flex;gap:2px;height:4px;margin:16px 0 10px;border-radius:2px;overflow:hidden;background:var(--line)}
+.split i{display:block;height:100%} .split .b{background:var(--buy)} .split .s{background:var(--sell)}
+.cmeta{display:flex;gap:6px 18px;flex-wrap:wrap;font:12.5px var(--mono);color:var(--mute)} .cmeta b{font-weight:500;color:var(--ink)}
+.queue{margin-top:64px;padding-top:22px;border-top:1px solid var(--line)}
+.queue h2{font-size:18px;font-weight:600;letter-spacing:-.015em;margin:0} .queue>p{margin:4px 0 18px;color:var(--mute)}
+.qlist{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:4px 40px}
+.q{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 10px;align-items:center;padding:10px 0}
+.q strong{font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis} .q .mono{font-size:12.5px;color:var(--mute)}
+.track{grid-column:1/-1;height:3px;border-radius:2px;background:var(--line);overflow:hidden} .track i{display:block;height:100%;background:var(--ink)}
+
+/* ---------- trades ---------- */
+.tools{display:flex;align-items:center;gap:4px;margin:30px 0 8px}
+.chip{height:28px;padding:0 10px;border-radius:6px;border:0;background:transparent;font:12.5px var(--mono);color:var(--mute);cursor:pointer}
+.chip:hover{color:var(--ink)} .chip[aria-pressed="true"]{background:var(--line);color:var(--ink)}
+.tscroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;min-width:640px;font-size:14px}
+th,td{padding:11px 16px 11px 0;text-align:left;white-space:nowrap;border-bottom:1px solid var(--line2)}
+th{font-weight:400;color:var(--mute);font-size:13px;border-bottom-color:var(--line)} td.rt,th.rt{text-align:right;padding-right:28px}
+td a{border-bottom:1px solid var(--line)} td a:hover{border-color:var(--ink)}
+.coincell{display:flex;align-items:center;gap:9px} .coincell .av{width:22px;height:22px;font-size:9px}
+.side{display:inline-flex;align-items:center;gap:7px;font-weight:500}
+td.empty{color:var(--mute);padding:40px 0;white-space:normal}
+
+/* footer: always at the bottom of the window */
+footer{border-top:1px solid var(--line);margin-top:auto}
+.foot{display:flex;align-items:center;gap:8px 20px;flex-wrap:wrap;min-height:52px;padding-top:10px;padding-bottom:10px;color:var(--mute);font-size:13px}
+.foot .brand{font-size:14px;color:var(--ink)} .foot .brand img{width:20px;height:20px} .foot .rt{margin-left:auto}
 </style>
 </head>
 <body>
 
-<style>
-.top{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid transparent}
-.top.scrolled{border-bottom-color:var(--line)}
-.bar{display:flex;align-items:center;gap:28px;height:64px}
-.brand{display:flex;align-items:center;gap:10px;font-weight:600;font-size:18px;letter-spacing:-.02em;text-decoration:none}
-.brand img{width:30px;height:30px;display:block}
-.nav{display:flex;gap:22px} .nav a{color:var(--ink2);text-decoration:none;font-size:14.5px} .nav a:hover{color:var(--ink)}
-.acts{margin-left:auto;display:flex;align-items:center;gap:8px}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:40px;padding:0 16px;border-radius:999px;font:500 14.5px var(--sans);text-decoration:none;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;white-space:nowrap}
-.btn:hover{border-color:#C9CCD2} .btn.solid{background:var(--ink);color:#fff;border-color:var(--ink)} .btn.solid:hover{background:#26282C}
-.btn[aria-disabled="true"]{pointer-events:none;opacity:.55}
-.ca{font-family:var(--mono);font-size:13px}
-@media (max-width:860px){.nav{display:none}} @media (max-width:520px){.ca{display:none}}
-</style>
-<header class="top" id="top">
+<header class="top">
   <div class="wrap bar">
-    <a class="brand" href="/" data-go><img src="mark-black.svg" alt="">Lifeline</a>
+    <a class="brand" href="/" data-go><img src="/mark-black.svg" alt=""><span>Lifeline</span></a>
     <nav class="nav" aria-label="Pages"><a href="/how" data-go>How it works</a><a href="/coins" data-go>Coins</a><a href="/trades" data-go>Trades</a></nav>
     <div class="acts">
-      <button class="btn ca" id="ca" type="button" hidden></button>
-      <a class="btn" id="xLink" href="#" hidden>X</a>
+      <a class="btn hide-s" id="xLink" href="#" hidden>X</a>
+      <button class="btn ca hide-s" id="ca" type="button" hidden></button>
       <a class="btn solid" id="buyTop" href="#" aria-disabled="true">Buy $LIFELINE</a>
     </div>
   </div>
 </header>
 
-<style>
-.hero{padding-top:64px;padding-bottom:28px} @media (max-width:520px){.hero{padding-top:40px}}
-.pill{display:inline-flex;align-items:center;gap:8px;height:30px;padding:0 12px;border-radius:999px;background:var(--card);border:1px solid var(--line);font-size:13px;color:var(--ink2)}
-.pill .dot{width:7px;height:7px;border-radius:50%;background:var(--mute)}
-.pill.live .dot{background:var(--live);box-shadow:0 0 0 0 rgba(229,72,77,.5);animation:ping 1.2s infinite}
-@keyframes ping{0%{box-shadow:0 0 0 0 rgba(229,72,77,.45)}70%{box-shadow:0 0 0 7px rgba(229,72,77,0)}100%{box-shadow:0 0 0 0 rgba(229,72,77,0)}}
-.hero h1{font-size:clamp(42px,7.4vw,92px);line-height:.98;letter-spacing:-.045em;font-weight:600;margin:22px 0 22px;max-width:12ch;text-wrap:balance}
-.lede{font-size:clamp(17px,1.6vw,20px);line-height:1.5;color:var(--ink2);max-width:46ch;margin:0 0 28px}
-.lede b{color:var(--ink);font-weight:600}
-.cta{display:flex;gap:10px;flex-wrap:wrap}
-.cta .btn{height:48px;padding:0 22px;font-size:15.5px}
-.preview{margin-top:18px;font-size:13px;color:var(--mute)}
-</style>
-<main id="hero">
-<section class="wrap hero" data-page="home">
-  <span class="pill" id="status"><span class="dot"></span><span id="statusText">Connecting</span></span>
-  <h1>A lifeline for every Heartbeat coin.</h1>
-  <div class="cta">
-    <a class="btn solid" id="buyHero" href="#" aria-disabled="true">Buy $LIFELINE</a>
-    <a class="btn" href="/trades" data-go>See every trade</a>
-  </div>
-  <p class="preview" id="preview" hidden></p>
-</section>
-
-<style>
-.monitor{position:relative;background:var(--card);border:1px solid var(--line);border-radius:20px;overflow:hidden}
-.monitor canvas{display:block;width:100%;height:190px}
-.mbar{display:flex;flex-wrap:wrap;gap:6px 22px;align-items:center;padding:12px 20px;border-top:1px solid var(--line);font-size:13px;color:var(--mute)}
-.mbar b{color:var(--ink);font-weight:500} .mbar .sol{color:var(--buy)} .mbar .neg{color:var(--sell)} .mbar .r{margin-left:auto}
-@media (max-width:620px){.monitor canvas{height:140px}.mbar .r{margin-left:0}}
-</style>
-<section class="wrap" aria-label="Pulse monitor" data-page="home">
-  <div class="monitor">
-    <canvas id="ecg" aria-hidden="true"></canvas>
-    <div class="mbar mono">
-      <span>Next trade <b id="nextBuy">every 30s</b></span>
-      <span>Last trade <b id="lastBuy">none yet</b></span>
-      <span class="r" id="beat">Heartbeat coins tracked <b id="tracked">0</b></span>
+<main>
+<!-- home: the instrument -->
+<section class="wrap home" data-page="home">
+  <div class="hero">
+    <div>
+      <span class="pill" id="status"><span class="dot"></span><span id="statusText">Connecting</span></span>
+      <h1>A lifeline for every Heartbeat coin.</h1>
+      <div class="cta">
+        <a class="btn solid" id="buyHero" href="#" aria-disabled="true">Buy $LIFELINE</a>
+        <a class="btn" href="/how" data-go>How it works</a>
+      </div>
+      <p class="preview" id="preview" hidden></p>
+    </div>
+    <div class="beat">
+      <span class="label">Next beat</span>
+      <b class="num" id="nextBeat">30<i>.0</i><small>s</small></b>
+      <div class="segs" id="segs" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
     </div>
   </div>
-</section>
 
-<style>
-.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;padding:12px 0 8px}
-.stat{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px 20px 20px;min-width:0}
-.stat span{font-size:13.5px;color:var(--mute)}
-.stat b{display:block;margin-top:6px;font:500 clamp(26px,3.2vw,38px)/1.05 var(--mono);letter-spacing:-.03em;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
-.stat b i{font-style:normal;color:#B4B8BF} .stat b small{font-size:.42em;letter-spacing:0;color:var(--mute);margin-left:6px}
-@media (max-width:820px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
-</style>
-<section class="wrap" aria-label="Totals" data-page="home">
   <div class="stats">
-    <div class="stat"><span>Volume by Lifeline</span><b id="sVol">0<i>.000</i><small>SOL</small></b></div>
-    <div class="stat"><span>Net bought</span><b id="sNet">0<i>.000</i><small>SOL</small></b></div>
-    <div class="stat"><span>Trades</span><b id="sTrades">0</b></div>
-    <div class="stat"><span>Coins on Lifeline</span><b id="sCoins">0</b></div>
+    <div><span class="label">Volume by Lifeline</span><b class="num" id="sVol">0<i>.000</i><small>SOL</small></b><span class="sub" id="sVolSub">0 buys · 0 sells</span></div>
+    <div><span class="label">Net bought</span><b class="num" id="sNet">0<i>.000</i><small>SOL</small></b><span class="sub">kept in the Lifeline wallet</span></div>
+    <div><span class="label">Fees claimed</span><b class="num" id="sFees">0<i>.000</i><small>SOL</small></b><span class="sub" id="sFeesSub">$LIFELINE fees, paid in $BEAT</span></div>
+    <div><span class="label">Coins on Lifeline</span><b class="num" id="sCoins">0</b><span class="sub" id="sCoinsSub">of 0 Heartbeat coins</span></div>
+  </div>
+
+  <div class="board">
+    <div class="monitor">
+      <div class="scope"><canvas id="ecg" aria-hidden="true"></canvas></div>
+      <div class="rot" id="rot"></div>
+    </div>
+    <aside class="feed" aria-label="Latest trades">
+      <div class="feedhead"><span class="label">Trades</span><a href="/trades" data-go>All trades</a></div>
+      <div class="rows" id="feedRows"></div>
+    </aside>
   </div>
 </section>
 
-<style>
-.sec{padding-top:56px}
-[data-page]{display:none} [data-page].on{display:block}
-.nav a[aria-current="page"]{color:var(--ink);font-weight:600}
-.sechead{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:24px}
-.sechead p{margin:8px 0 0;color:var(--ink2);max-width:52ch}
-.steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;list-style:none;margin:0;padding:0}
-.step{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px;min-width:0;display:flex;flex-direction:column;gap:10px}
-.step .n{font:500 12.5px var(--mono);color:var(--mute)}
-.step svg{width:44px;height:30px;display:block}
-.step h3{margin:0;font-size:17px;font-weight:600;letter-spacing:-.01em} .step p{margin:0;color:var(--ink2);font-size:14.5px}
-@media (max-width:900px){.steps{grid-template-columns:repeat(2,minmax(0,1fr))}} @media (max-width:480px){.steps{grid-template-columns:1fr}}
-</style>
-<section class="wrap sec" id="how" data-page="how">
-  <div class="sechead"><div><h2>How it works</h2><p>Fees in, a trade on every beat, and every coin ends up net bought.</p></div></div>
+<!-- how it works -->
+<section class="wrap page" data-page="how">
+  <h1 class="pt">How it works</h1>
+  <p class="ps">Fees in, a trade on every beat, and every coin ends up with more bought than sold.</p>
   <ol class="steps">
-    <li class="step"><span class="n">01</span><svg viewBox="0 0 44 30" aria-hidden="true"><rect x="2" y="12" width="6" height="6" rx="3"/><rect x="12" y="12" width="6" height="6" rx="3"/><rect x="22" y="12" width="6" height="6" rx="3"/><rect x="32" y="12" width="6" height="6" rx="3"/></svg><h3>People trade $LIFELINE</h3><p>Every buy and sell on pump.fun pays a small creator fee to the Lifeline wallet.</p></li>
-    <li class="step"><span class="n">02</span><svg viewBox="0 0 44 30" aria-hidden="true"><rect x="2" y="12" width="6" height="6" rx="3"/><rect x="12" y="8" width="6" height="14" rx="3"/><rect x="22" y="4" width="6" height="22" rx="3"/><rect x="32" y="8" width="6" height="14" rx="3"/></svg><h3>The fees are claimed</h3><p id="step2">Every 10 minutes Lifeline claims what came in. That SOL is the only money it ever spends.</p></li>
+    <li class="step"><span class="n">01</span><svg viewBox="0 0 44 30" aria-hidden="true"><rect x="2" y="12" width="6" height="6" rx="3"/><rect x="12" y="12" width="6" height="6" rx="3"/><rect x="22" y="12" width="6" height="6" rx="3"/><rect x="32" y="12" width="6" height="6" rx="3"/></svg><h3>People trade $LIFELINE</h3><p id="step1">$LIFELINE is paired with $BEAT, so buying it means buying $BEAT first. Every trade pays a small creator fee in $BEAT to the Lifeline wallet.</p></li>
+    <li class="step"><span class="n">02</span><svg viewBox="0 0 44 30" aria-hidden="true"><rect x="2" y="12" width="6" height="6" rx="3"/><rect x="12" y="8" width="6" height="14" rx="3"/><rect x="22" y="4" width="6" height="22" rx="3"/><rect x="32" y="8" width="6" height="14" rx="3"/></svg><h3>The fees become SOL</h3><p id="step2">Every 10 minutes Lifeline claims the $BEAT that came in and sells it for SOL. That SOL is the only money it ever trades with.</p></li>
     <li class="step"><span class="n">03</span><svg viewBox="0 0 44 30" aria-hidden="true"><rect x="2" y="12" width="6" height="6" rx="3"/><rect x="12" y="12" width="6" height="10" rx="3"/><rect x="22" y="1" width="6" height="21" rx="3"/><rect x="32" y="12" width="6" height="17" rx="3"/></svg><h3>A coin gets bought every beat</h3><p id="step3">Every 30 seconds Lifeline buys the next Heartbeat coin worth $10K or more, going round them biggest first.</p></li>
-    <li class="step"><span class="n">04</span><svg viewBox="0 0 44 30" aria-hidden="true"><rect x="2" y="12" width="6" height="6" rx="3"/><rect x="12" y="12" width="6" height="6" rx="3"/><rect x="22" y="12" width="6" height="6" rx="3" opacity=".35"/><rect x="32" y="12" width="6" height="6" rx="3" opacity=".15"/></svg><h3 id="step4h">Part of it is sold back</h3><p id="step4">A few beats later it sells 60% of that buy back and keeps the rest, so every coin ends up with more bought than sold.</p></li>
+    <li class="step"><span class="n">04</span><svg viewBox="0 0 44 30" aria-hidden="true"><rect x="2" y="4" width="6" height="22" rx="3"/><rect x="12" y="8" width="6" height="14" rx="3"/><rect x="22" y="12" width="6" height="6" rx="3" opacity=".35"/><rect x="32" y="12" width="6" height="6" rx="3" opacity=".35"/></svg><h3>Part of it is sold back</h3><p id="step4">A few beats later it sells 60% of that buy back and keeps the rest, so every coin ends up with more bought than sold.</p></li>
   </ol>
+  <div class="spec" aria-label="Current settings">
+    <div><span class="label">A beat every</span><b class="num" id="spBeat">30<small>s</small></b></div>
+    <div><span class="label">Each buy</span><b class="num" id="spBuy">0<i>.02</i><small>SOL</small></b></div>
+    <div><span class="label">Sold back</span><b class="num" id="spBack">60<small>%</small></b><span class="sub" id="spBackSub">3 beats after the buy</span></div>
+    <div><span class="label">Coins worth at least</span><b class="num" id="spFloor">$10K</b></div>
+  </div>
 </section>
 
-<style>
-.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
-.coin{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;display:flex;flex-direction:column;gap:14px;min-width:0;text-decoration:none;transition:border-color .15s,transform .15s}
-.coin:hover{border-color:#C9CCD2;transform:translateY(-1px)}
-.who{display:flex;align-items:center;gap:12px;min-width:0}
-.av{width:40px;height:40px;border-radius:50%;flex:none;background:var(--bg);border:1px solid var(--line);display:grid;place-items:center;font:600 14px var(--sans);color:var(--ink2);overflow:hidden}
-.av img{width:100%;height:100%;object-fit:cover;display:block}
-.who div{min-width:0} .who strong{display:block;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis} .who span{font:13px var(--mono);color:var(--mute)}
-.mc{font:500 26px/1 var(--mono);letter-spacing:-.03em}
-.kv{display:flex;justify-content:space-between;gap:12px;font-size:13.5px;color:var(--mute);border-top:1px solid var(--line);padding-top:12px}
-.kv b{font:500 13.5px var(--mono);color:var(--ink)} .kv b.sol{color:var(--buy)}
-.tag{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;color:var(--buy);font-weight:500} .tag::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
-.empty{background:var(--card);border:1px dashed #D3D6DB;border-radius:16px;padding:22px;color:var(--ink2)}
-.queue{margin-top:28px}
-.queue h3{font-size:15px;font-weight:600;margin:0 0 4px} .queue>p{margin:0 0 14px;color:var(--mute);font-size:14px}
-.qlist{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:8px 24px}
-.q{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line);text-decoration:none}
-.q strong{font-weight:500;font-size:14.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis} .q .mono{font-size:13px;color:var(--ink2)}
-.track{grid-column:1/-1;height:4px;border-radius:4px;background:#E6E8EB;overflow:hidden} .track i{display:block;height:100%;background:var(--ink);border-radius:4px}
-</style>
-<section class="wrap sec" id="coins" data-page="coins">
-  <div class="sechead"><div><h2>Coins on Lifeline</h2><p id="coinsLede">Heartbeat coins worth $10K or more. Lifeline trades each one in turn, biggest first.</p></div></div>
+<!-- coins -->
+<section class="wrap page" data-page="coins">
+  <h1 class="pt">Coins on Lifeline</h1>
+  <p class="ps" id="coinsLede">Heartbeat coins worth $10K or more. Lifeline trades each one in turn, biggest first.</p>
   <div class="cards" id="cards"></div>
   <div class="queue">
-    <h3>Next in line</h3>
-    <p id="queueLede">Heartbeat coins still under $10K. The bar shows how close each one is to getting bought.</p>
+    <h2>Next in line</h2>
+    <p id="queueLede">Heartbeat coins still under $10K. The bar shows how close each one is.</p>
     <div class="qlist" id="queue"></div>
   </div>
 </section>
 
-<style>
-.feed{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden}
-.feedscroll{overflow-x:auto}
-table{width:100%;border-collapse:collapse;min-width:620px;font-size:14px}
-th,td{padding:13px 20px;text-align:left;white-space:nowrap;border-bottom:1px solid var(--line)} tr:last-child td{border-bottom:0}
-th{font-weight:400;color:var(--mute);font-size:12.5px;background:#FAFAFB} td.r,th.r{text-align:right}
-td .sol{color:var(--buy)} td .neg{color:var(--sell)} .side{display:inline-flex;align-items:center;gap:6px;font-weight:500} .side::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor} .side.b{color:var(--buy)} .side.s{color:var(--sell)} td a{text-decoration:none;border-bottom:1px solid var(--line)} td a:hover{border-color:var(--ink)}
-.coincell{display:flex;align-items:center;gap:10px} .coincell .av{width:26px;height:26px;font-size:11px}
-td.none{color:var(--mute);text-align:center;padding:36px 20px;white-space:normal}
-</style>
-<section class="wrap sec" id="trades" data-page="trades">
-  <div class="sechead"><div><h2>Every trade</h2><p>Every buy and every sell Lifeline makes. Each row is a real transaction you can open on Solscan.</p></div></div>
-  <div class="feed"><div class="feedscroll"><table>
-    <thead><tr><th>Time</th><th>Side</th><th>Coin</th><th class="r">SOL</th><th class="r">Tokens</th><th>Transaction</th></tr></thead>
-    <tbody id="buyRows"><tr><td class="none" colspan="6">No trades yet. The first one lands once $LIFELINE fees come in.</td></tr></tbody>
-  </table></div></div>
+<!-- trades -->
+<section class="wrap page" data-page="trades">
+  <h1 class="pt">Every trade</h1>
+  <p class="ps">Every buy and sell Lifeline makes, and every time it turns its fees into SOL. Each row is a real transaction you can open on Solscan.</p>
+  <div class="tools" role="group" aria-label="Show">
+    <button class="chip" type="button" data-f="all" aria-pressed="true">All</button>
+    <button class="chip" type="button" data-f="buy" aria-pressed="false">Buys</button>
+    <button class="chip" type="button" data-f="sell" aria-pressed="false">Sells</button>
+    <button class="chip" type="button" data-f="fees" aria-pressed="false">Fees</button>
+  </div>
+  <div class="tscroll"><table>
+    <thead><tr><th>Time</th><th>Side</th><th>Coin</th><th class="rt">SOL</th><th class="rt">Tokens</th><th>Transaction</th></tr></thead>
+    <tbody id="tradeRows"></tbody>
+  </table></div>
 </section>
-
 </main>
 
-<style>
-footer{margin-top:96px;border-top:1px solid var(--line)}
-.foot{display:flex;align-items:center;gap:20px;flex-wrap:wrap;padding:28px 0 44px;color:var(--mute);font-size:13.5px}
-.foot .brand{font-size:15px;color:var(--ink)} .foot .brand img{width:24px;height:24px} .foot .r{margin-left:auto}
-</style>
 <footer><div class="wrap foot">
-  <a class="brand" href="/" data-go><img src="mark-black.svg" alt="">Lifeline</a>
+  <a class="brand" href="/" data-go><img src="/mark-black.svg" alt=""><span>Lifeline</span></a>
   <span>Independent project, not run by Heartbeat.</span>
-  <span class="r mono" id="walletTxt"></span>
+  <span class="rt mono" id="walletTxt"></span>
 </div></footer>
 
 <script>
@@ -204,6 +257,7 @@ const sol3 = (n) => (Number(n) || 0).toFixed(3);
 const short = (s) => s && s.length > 12 ? s.slice(0, 4) + '…' + s.slice(-4) : (s || '');
 const ago = (ts) => { if (!ts) return '–'; const s = Math.max(0, (Date.now() - ts) / 1000);
   return s < 60 ? Math.floor(s) + 's ago' : s < 3600 ? Math.floor(s / 60) + 'm ago' : s < 86400 ? Math.floor(s / 3600) + 'h ago' : Math.floor(s / 86400) + 'd ago'; };
+const clock = (ts) => new Date(ts).toLocaleTimeString('en-GB');
 const ext = (a, href) => { a.href = href; a.target = '_blank'; a.rel = 'noopener'; return a; };
 function avatar(c) {
   const box = el('span', 'av', (c.symbol || '?').replace(/[^\p{L}\p{N}]/gu, '').slice(0, 2).toUpperCase() || '•');
@@ -211,135 +265,168 @@ function avatar(c) {
     img.addEventListener('load', () => box.replaceChildren(img)); img.src = c.image; }
   return box;
 }
-function bigSol(node, v) { const [i, d] = sol3(v).split('.'); node.replaceChildren(Number(i).toLocaleString('en-US'), Object.assign(el('i'), { textContent: '.' + d }), el('small', '', 'SOL')); }
+// 12.345 SOL with the decimals dimmed
+function big(node, v, unit, dp = 3) {
+  const [i, d] = (Number(v) || 0).toFixed(dp).split('.');
+  node.replaceChildren(Number(i).toLocaleString('en-US'), ...(d ? [Object.assign(el('i'), { textContent: '.' + d })] : []), ...(unit ? [el('small', '', unit)] : []));
+}
+const tri = (sell) => el('span', 'tri ' + (sell ? 's' : 'b'));
 
 // Shown until the bot's live data.json answers. Real coins and market caps read from
-// hrtbt.fun/api/coins on Dec 12, 2026. No buys or totals are made up.
-const SNAPSHOT = { snapshot: true, dryRun: false, updatedAt: null, nextCycleAt: null, nextBeatAt: null,
+// hrtbt.fun/api/coins on Dec 12, 2026. No trades or totals are made up.
+const SNAPSHOT = { snapshot: true, dryRun: false, updatedAt: null, nextCycleAt: null, nextBeatAt: null, next: null,
+  feeSymbol: 'BEAT',
   config: { minMcapUsd: 10000, cycleMinutes: 10, pulseSeconds: 30, pulseBuySol: 0.02, sellBackPct: 60, sellAfterBeats: 3, lifelineMint: '', xUrl: '', wallet: '' },
   totals: { solBought: 0, solSold: 0, buys: 0, sells: 0, feesClaimedSol: 0, cycles: 0 }, trades: [],
   coins: [["AnXu9xA4ShbGrPAUoKx4ic91J7hTUxiRcB717chUpump","MM","Market Maker",24225],["5HnWfbLFUoNcY7SZsWyrqTMRgZf9ATNUP1GyonuZpump","SNOWBALL","Snowball",13703],["AZe5XrrchHbaRAaD3wCsjJkpFyWk5ZWofcyHQgM4SNwH","SCAT","Snowfall Cat",6960],["5GmdzLSjooL2e4yTrnzMHSbARwuE4WkWHhtQ5jom6ZkX","HCAT","Heartbeat Cat",5317],["Avdi2yk9D4DxdsRQp3Bgz9jNmTtsM1GUmy4Uq8et5xFn","BURN","Burn",3679],["2j8GLxJ9JkcnwWaf8d1zwbRvov861fEM8sQ83zg4cmQc","SINU","Snowfall Inu",3265],["A7VcJ7QEdMntYgPkHQP99KzpbuMB86LWLHuXQR4Vpump","RATE","Heart Rate",3045],["6ez9muL4rXk3PFQojakdS1Xc2zwbeLwBR8bjkWhkpump","VCAT","Volume Cat",2857],["FqM7eu1JtRWFDUPaCjRV22kipvREQVQGqtyaPXnzpump","ILY","There Is No Meme, I Love You",2771],["B6eFR6k3DFNoP3JvjiwAX6PSGhSFPdQWvVqJhb3jU6kf","HINU","Heartbeat Inu",2518],["4AWy9fcx4CddJJw59zzUhQbMKbsqLxqumj1jw5TjAFCD","FAUCAT","Faucat",2488],["5GaSXPQ6NL6P5doVRsTGY9QCc9Wthbr12D4rpsgEWwvj","LIQUITITTY","liquititty",2216]]
     .map(([mint, symbol, name, marketCap]) => ({ mint, symbol, name, image: '', marketCap, status: marketCap >= 10000 ? 'ok' : 'below-floor', solBought: 0, solSold: 0, buys: 0, sells: 0, lastTradeAt: null })) };
 
-let data = null, lastSeenBuy = null;
+let data = null, lastSeen = null, filt = 'all';
 function render(d) {
   data = d;
   const cfg = d.config || {}, t = d.totals || {};
-  const floor = floorUsd(cfg.minMcapUsd || 0), mins = cfg.cycleMinutes || 10, secs = cfg.pulseSeconds || 30, pct = cfg.sellBackPct ?? 60;
+  const floor = floorUsd(cfg.minMcapUsd || 0), mins = cfg.cycleMinutes || 10, secs = cfg.pulseSeconds || 30, pct = cfg.sellBackPct ?? 60, after = cfg.sellAfterBeats ?? 3;
+  const coins = d.coins || [], trades = d.trades || [], fee = '$' + (d.feeSymbol || 'BEAT');
+  const on = coins.filter((c) => c.status === 'ok').sort((a, b) => b.marketCap - a.marketCap);
 
-  // status + copy that follows the bot's settings
-  const live = !d.snapshot && !d.dryRun;
+  // status
+  const live = !d.snapshot && !d.dryRun && !d.paused;
   $('status').classList.toggle('live', live);
-  $('statusText').textContent = d.snapshot ? 'Preview · bot not connected yet' : d.dryRun ? 'Test mode · no buys are sent' : 'Live · a trade every ' + secs + 's';
+  $('statusText').textContent = d.snapshot ? 'Preview · bot not connected yet' : d.dryRun ? 'Test mode · no trades are sent' : d.paused ? 'Paused' : 'Live · a trade every ' + secs + 's';
   $('preview').hidden = !d.snapshot;
-  $('preview').textContent = d.snapshot ? 'Coins and market caps below are a snapshot of Heartbeat from Dec 12, 2026. Live numbers show up once the bot is running.' : '';
-  document.querySelectorAll('.floorTxt').forEach((n) => { n.textContent = floor; });
-  $('step2').textContent = 'Every ' + mins + ' minutes Lifeline claims what came in. That SOL is the only money it ever spends.';
-  $('step3').textContent = 'Every ' + secs + ' seconds Lifeline buys the next Heartbeat coin worth ' + floor + ' or more, going round them biggest first.';
-  $('step4').textContent = 'A few beats later it sells ' + pct + '% of that buy back and keeps the rest, so every coin ends up with more bought than sold.';
-  $('coinsLede').textContent = 'Heartbeat coins worth ' + floor + ' or more. Lifeline trades each one in turn, biggest first.';
-  $('queueLede').textContent = 'Heartbeat coins still under ' + floor + '. The bar shows how close each one is to getting bought.';
+  $('preview').textContent = d.snapshot ? 'Coins and market caps are a snapshot of Heartbeat from Dec 12, 2026. Live numbers show up once the bot is running.' : '';
 
   // links that need the coin address
   const mint = cfg.lifelineMint;
   for (const id of ['buyTop', 'buyHero']) {
     const a = $(id);
     if (mint) { ext(a, 'https://pump.fun/coin/' + mint); a.removeAttribute('aria-disabled'); a.textContent = 'Buy $LIFELINE'; }
-    else { a.href = '#'; a.setAttribute('aria-disabled', 'true'); a.textContent = id === 'buyHero' ? '$LIFELINE launching soon' : 'Buy $LIFELINE'; }
+    else { a.removeAttribute('target'); a.href = '#'; a.setAttribute('aria-disabled', 'true'); a.textContent = id === 'buyHero' ? '$LIFELINE launching soon' : 'Buy $LIFELINE'; }
   }
-  const ca = $('ca'); ca.hidden = !mint; if (mint) { ca.textContent = 'CA ' + short(mint); ca.title = 'Copy contract address'; }
+  const ca = $('ca'); ca.hidden = !mint;
+  if (mint && !ca.dataset.busy) { ca.replaceChildren(el('b', '', '$LIFELINE'), ' ', el('span', '', short(mint))); ca.title = 'Copy contract address'; }
   const x = $('xLink'); x.hidden = !cfg.xUrl; if (cfg.xUrl) ext(x, cfg.xUrl);
   $('walletTxt').textContent = cfg.wallet ? 'Lifeline wallet ' + short(cfg.wallet) : '';
 
   // totals
-  const coins = d.coins || [];
-  bigSol($('sVol'), (t.solBought || 0) + (t.solSold || 0));
-  bigSol($('sNet'), Math.max(0, (t.solBought || 0) - (t.solSold || 0)));
-  $('sTrades').textContent = ((t.buys || 0) + (t.sells || 0)).toLocaleString('en-US');
-  $('sCoins').textContent = coins.filter((c) => c.status === 'ok').length;
-  $('tracked').textContent = coins.length;
+  big($('sVol'), (t.solBought || 0) + (t.solSold || 0), 'SOL');
+  $('sVolSub').textContent = (t.buys || 0).toLocaleString('en-US') + ' buys · ' + (t.sells || 0).toLocaleString('en-US') + ' sells';
+  big($('sNet'), Math.max(0, (t.solBought || 0) - (t.solSold || 0)), 'SOL');
+  big($('sFees'), t.feesClaimedSol || 0, 'SOL');
+  $('sCoins').textContent = on.length;
+  $('sCoinsSub').textContent = 'of ' + coins.length + ' Heartbeat coins';
 
-  // coins on Lifeline
-  const on = coins.filter((c) => c.status === 'ok').sort((a, b) => b.marketCap - a.marketCap);
-  const cards = $('cards'); cards.replaceChildren();
-  if (!on.length) cards.append(el('div', 'empty', 'No Heartbeat coin is worth ' + floor + ' right now. Lifeline waits and checks again every cycle.'));
-  for (const c of on) {
-    const a = ext(el('a', 'coin'), 'https://pump.fun/coin/' + c.mint);
-    const who = el('div', 'who'), txt = el('div');
-    txt.append(el('strong', '', c.name || c.symbol), el('span', '', '$' + c.symbol));
-    who.append(avatar(c), txt);
-    const top = el('div'); top.style.cssText = 'display:flex;justify-content:space-between;align-items:center;gap:10px';
-    top.append(who);
-    const net = (c.solBought || 0) - (c.solSold || 0);
-    const row1 = el('div', 'kv'); row1.append(el('span', '', 'Net bought'), el('b', net > 0 ? 'sol' : '', net > 0 ? '+' + sol3(net) + ' SOL' : '0 SOL'));
-    const row2 = el('div', 'kv'); row2.style.cssText = 'border-top:0;padding-top:0'; row2.append(el('span', '', 'Trades'), el('b', '', String((c.buys || 0) + (c.sells || 0))));
-    const row3 = el('div', 'kv'); row3.style.cssText = 'border-top:0;padding-top:0'; row3.append(el('span', '', 'Last trade'), el('b', '', ago(c.lastTradeAt)));
-    const mc = el('div'); mc.style.cssText = 'display:flex;justify-content:space-between;align-items:baseline;gap:10px';
-    mc.append(el('span', 'mc', usd(c.marketCap)), el('span', 'tag', 'On Lifeline'));
-    a.append(top, mc, row1, row2, row3);
-    cards.append(a);
+  // rotation: the coins the beat goes round, the next one marked
+  const rot = $('rot'); rot.replaceChildren(el('span', '', on.length ? 'In rotation' : 'No Heartbeat coin is worth ' + floor + ' right now'));
+  const nextMint = d.next && d.next.mint ? d.next.mint : (on[0] && on[0].mint);
+  for (const c of on.slice(0, 10)) { const a = ext(el('a', c.mint === nextMint ? 'next' : '', '$' + c.symbol), 'https://pump.fun/coin/' + c.mint); if (c.mint === nextMint) a.title = 'Next buy'; rot.append(a); }
+  if (on.length > 10) rot.append(el('span', '', '+' + (on.length - 10) + ' more'));
+
+  // home feed
+  const feed = $('feedRows'); feed.replaceChildren();
+  if (!trades.length) feed.append(el('p', 'none', 'No trades yet. The first one lands once $LIFELINE fees come in.'));
+  for (const b of trades.slice(0, 14)) {
+    const sell = b.side === 'sell', fees = b.side === 'fees', row = ext(el('a', 'r'), 'https://solscan.io/tx/' + b.sig);
+    const s = el('span', 's'); s.append(fees ? el('span', 'sq') : tri(sell), fees ? 'Fees' : sell ? 'Sell' : 'Buy');
+    row.append(el('span', 't', clock(b.ts)), s, el('span', 'c', fees ? '$' + b.symbol + ' to SOL' : '$' + b.symbol), fees ? el('span', '', sol3(b.sol) + ' SOL') : el('span', sell ? 'neg' : 'pos', (sell ? '−' : '+') + sol3(b.sol) + ' SOL'));
+    feed.append(row);
   }
 
-  // next in line
+  // how it works follows the bot's settings
+  $('step1').textContent = '$LIFELINE is paired with ' + fee + ', so buying it means buying ' + fee + ' first. Every trade pays a small creator fee in ' + fee + ' to the Lifeline wallet.';
+  $('step2').textContent = 'Every ' + mins + ' minutes Lifeline claims the ' + fee + ' that came in and sells it for SOL. That SOL is the only money it ever trades with.';
+  $('sFeesSub').textContent = '$LIFELINE fees, paid in ' + fee;
+  $('step3').textContent = 'Every ' + secs + ' seconds Lifeline buys the next Heartbeat coin worth ' + floor + ' or more, going round them biggest first.';
+  $('step4').textContent = 'A few beats later it sells ' + pct + '% of that buy back and keeps the rest, so every coin ends up with more bought than sold.';
+  big($('spBeat'), secs, 's', 0);
+  big($('spBuy'), cfg.pulseBuySol ?? 0.02, 'SOL', String(cfg.pulseBuySol ?? 0.02).includes('.') ? Math.min(3, String(cfg.pulseBuySol ?? 0.02).split('.')[1].length) : 0);
+  big($('spBack'), pct, '%', 0);
+  $('spBackSub').textContent = after + ' beat' + (after === 1 ? '' : 's') + ' after the buy';
+  $('spFloor').textContent = floor;
+
+  // coins on Lifeline
+  $('coinsLede').textContent = 'Heartbeat coins worth ' + floor + ' or more. Lifeline trades each one in turn, biggest first.';
+  $('queueLede').textContent = 'Heartbeat coins still under ' + floor + '. The bar shows how close each one is.';
+  const cards = $('cards'); cards.replaceChildren();
+  if (!on.length) cards.append(el('p', 'none', 'No Heartbeat coin is worth ' + floor + ' right now. Lifeline checks again every ' + mins + ' minutes.'));
+  for (const c of on) {
+    const a = ext(el('a', 'coin'), 'https://pump.fun/coin/' + c.mint);
+    const head = el('div', 'chead'); head.append(avatar(c), el('span', 'nm', c.name || c.symbol), el('span', 'sym', '$' + c.symbol), el('span', 'mc', usd(c.marketCap)));
+    const bought = c.solBought || 0, sold = c.solSold || 0, tot = bought + sold;
+    const split = el('div', 'split'); split.title = 'Bought ' + sol3(bought) + ' SOL · sold ' + sol3(sold) + ' SOL';
+    if (tot > 0) { const b = el('i', 'b'), s = el('i', 's'); b.style.width = (bought / tot * 100).toFixed(1) + '%'; s.style.width = (sold / tot * 100).toFixed(1) + '%'; split.append(b, s); }
+    const meta = el('div', 'cmeta');
+    const net = el('span'); net.append(el('b', '', sol3(Math.max(0, bought - sold)) + ' SOL'), ' net bought');
+    const n = (c.buys || 0) + (c.sells || 0), tr = el('span'); tr.append(el('b', '', String(n)), n === 1 ? ' trade' : ' trades');
+    meta.append(net, tr, el('span', '', c.lastTradeAt ? 'last ' + ago(c.lastTradeAt) : 'no trades yet'));
+    a.append(head, split, meta); cards.append(a);
+  }
   const floorN = cfg.minMcapUsd || 1;
   const waiting = coins.filter((c) => c.status === 'below-floor' && c.marketCap > 0).sort((a, b) => b.marketCap - a.marketCap).slice(0, 12);
   const q = $('queue'); q.replaceChildren();
   for (const c of waiting) {
     const a = ext(el('a', 'q'), 'https://pump.fun/coin/' + c.mint);
     const tr = el('span', 'track'), fill = el('i'); fill.style.width = Math.min(100, Math.max(2, c.marketCap / floorN * 100)).toFixed(1) + '%'; tr.append(fill);
-    a.append(el('strong', '', '$' + c.symbol + ' · ' + (c.name || '')), el('span', 'mono', usd(c.marketCap) + ' / ' + floor), tr);
+    a.append(el('strong', '', (c.name || c.symbol)), el('span', 'mono', usd(c.marketCap) + ' / ' + floor), tr);
     q.append(a);
   }
-  if (!waiting.length) q.append(el('p', 'dim', 'Every tracked coin is already on Lifeline.'));
+  if (!waiting.length) q.append(el('p', 'none', 'Every tracked coin is already on Lifeline.'));
 
-  // trade feed: every buy and sell
-  const rows = $('buyRows'), trades = d.trades || []; rows.replaceChildren();
-  if (!trades.length) { const tr = el('tr'), td = el('td', 'none', 'No trades yet. The first one lands once $LIFELINE fees come in.'); td.colSpan = 6; tr.append(td); rows.append(tr); }
+  renderTrades();
+  const last = trades.find((b) => b.side !== 'fees');
+  if (last && lastSeen && last.sig !== lastSeen) kick();
+  lastSeen = last ? last.sig : lastSeen;
+  tick();
+}
+function renderTrades() {
+  const rows = $('tradeRows'), trades = ((data && data.trades) || []).filter((b) => filt === 'all' || b.side === filt); rows.replaceChildren();
+  if (!trades.length) { const tr = el('tr'), td = el('td', 'empty', filt === 'all' ? 'No trades yet. The first one lands once $LIFELINE fees come in.' : 'None yet.'); td.colSpan = 6; tr.append(td); rows.append(tr); }
   for (const b of trades) {
-    const tr = el('tr'), sell = b.side === 'sell';
-    const tm = el('td', 'mono', ago(b.ts)); tm.title = new Date(b.ts).toLocaleString();
-    const sd = el('td'); sd.append(el('span', 'side ' + (sell ? 's' : 'b'), sell ? 'Sell' : 'Buy'));
+    const tr = el('tr'), sell = b.side === 'sell', fees = b.side === 'fees';
+    const tm = el('td', 'mono', clock(b.ts)); tm.title = new Date(b.ts).toLocaleString();
+    const sd = el('td'), side = el('span', 'side'); side.append(fees ? el('span', 'sq') : tri(sell), fees ? 'Fees to SOL' : sell ? 'Sell' : 'Buy'); sd.append(side);
     const cc = el('td'), cw = el('span', 'coincell'); cw.append(avatar(b), el('span', 'mono', '$' + b.symbol)); cc.append(cw);
-    const amt = el('td', 'r mono'); amt.append(el('span', sell ? 'neg' : 'sol', (sell ? '−' : '+') + sol3(b.sol)));
-    const tk = el('td', 'r mono', b.tokens > 0 ? Math.round(b.tokens).toLocaleString('en-US') : '–');
+    const amt = el('td', 'rt mono'); amt.append(fees ? el('span', '', sol3(b.sol)) : el('span', sell ? 'neg' : 'pos', (sell ? '−' : '+') + sol3(b.sol)));
+    const tk = el('td', 'rt mono', b.tokens > 0 ? Math.round(b.tokens).toLocaleString('en-US') : '–');
     const tx = el('td', 'mono'); tx.append(ext(el('a', '', short(b.sig)), 'https://solscan.io/tx/' + b.sig));
     tr.append(tm, sd, cc, amt, tk, tx); rows.append(tr);
   }
-  const last = trades[0];
-  $('lastBuy').replaceChildren(...(last ? [(last.side === 'sell' ? 'Sell ' : 'Buy ') + '$' + last.symbol + ' ', Object.assign(el('span', last.side === 'sell' ? 'neg' : 'sol'), { textContent: (last.side === 'sell' ? '−' : '+') + sol3(last.sol) + ' SOL' }), ' · ' + ago(last.ts)] : ['none yet']));
-  if (last && lastSeenBuy && last.sig !== lastSeenBuy) kick();
-  lastSeenBuy = last ? last.sig : lastSeenBuy;
-  tick();
 }
+document.querySelectorAll('.chip').forEach((c) => c.addEventListener('click', () => {
+  filt = c.dataset.f; document.querySelectorAll('.chip').forEach((o) => o.setAttribute('aria-pressed', String(o === c))); renderTrades();
+}));
+
+// countdown to the next beat, with the bar filling as it gets closer
 function tick() {
-  const n = $('nextBuy'), at = data && data.nextBeatAt;
-  if (!at || data.snapshot) { n.textContent = 'every ' + ((data && data.config && data.config.pulseSeconds) || 30) + 's'; return; }
-  const s = Math.max(0, Math.round((at - Date.now()) / 1000));
-  n.textContent = 'in ' + String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0');
+  if (!data) return;
+  const secs = (data.config && data.config.pulseSeconds) || 30, at = data.nextBeatAt, segs = $('segs').children;
+  const running = at && !data.snapshot && !data.paused;
+  const left = running ? Math.max(0, (at - Date.now()) / 1000) : secs;
+  big($('nextBeat'), left, 's', running ? 1 : 0);
+  const done = running ? Math.min(1, 1 - left / secs) : 0;
+  for (let i = 0; i < segs.length; i++) segs[i].classList.toggle('on', done > 0 && i < Math.ceil(done * segs.length));
 }
 async function load() {
-  try { const r = await fetch('data.json', { cache: 'no-store' }); if (!r.ok) throw new Error(r.status); render(await r.json()); }
+  try { const r = await fetch('/data.json', { cache: 'no-store' }); if (!r.ok) throw new Error(r.status); render(await r.json()); }
   catch (e) { if (!data) render(SNAPSHOT); }
 }
 $('ca').addEventListener('click', async () => {
-  const m = data && data.config && data.config.lifelineMint; if (!m) return;
-  try { await navigator.clipboard.writeText(m); $('ca').textContent = 'Copied'; } catch (e) { $('ca').textContent = m; }
-  setTimeout(() => { $('ca').textContent = 'CA ' + short(m); }, 1600);
+  const m = data && data.config && data.config.lifelineMint, ca = $('ca'); if (!m) return;
+  ca.dataset.busy = '1';
+  try { await navigator.clipboard.writeText(m); ca.textContent = 'Copied'; } catch (e) { ca.textContent = m; }
+  setTimeout(() => { delete ca.dataset.busy; if (data) render(data); }, 1500);
 });
-addEventListener('scroll', () => $('top').classList.toggle('scrolled', scrollY > 8), { passive: true });
-render(SNAPSHOT); load(); setInterval(load, 10000); setInterval(tick, 1000);
 
-// Pages: /, /how, /coins and /buys. Switching pages doesn't reload; the data keeps updating underneath.
+// Pages: /, /how, /coins and /trades. Switching doesn't reload; the data keeps updating underneath.
 const PAGES = { '/': 'home', '/how': 'how', '/coins': 'coins', '/trades': 'trades', '/buys': 'trades' };
+const TITLES = { home: 'Lifeline', how: 'How it works · Lifeline', coins: 'Coins · Lifeline', trades: 'Trades · Lifeline' };
 function show(path) {
   const page = PAGES[path.replace(/\/+$/, '') || '/'] || 'home';
   document.querySelectorAll('[data-page]').forEach((s) => s.classList.toggle('on', s.dataset.page === page));
-  document.querySelectorAll('.nav a').forEach((a) => {
-    if (a.getAttribute('href') === '/' + page) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
-  });
-  document.title = { home: 'Lifeline', how: 'How it works · Lifeline', coins: 'Coins · Lifeline', trades: 'Trades · Lifeline' }[page];
+  document.querySelectorAll('.nav a').forEach((a) => { if (a.getAttribute('href') === '/' + page) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
+  document.title = TITLES[page];
   scrollTo(0, 0);
-  if (page === 'home' && still) requestAnimationFrame(draw);
+  if (page === 'home') startDraw();
 }
 document.addEventListener('click', (e) => {
   const a = e.target.closest('a[data-go]');
@@ -350,20 +437,22 @@ document.addEventListener('click', (e) => {
 });
 addEventListener('popstate', () => show(location.pathname));
 
-// Pulse monitor: bars in the logo's style, with a sweep passing over a steady heartbeat.
-// Decorative. A new buy sends one extra-strong beat through the sweep.
+// Pulse monitor: bars in the logo's style, a sweep passing over a steady heartbeat.
+// Decorative. A new trade sends one stronger beat through the sweep.
 const cv = $('ecg'), cx = cv.getContext('2d');
 const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const g = (p, m, s, a) => a * Math.exp(-((p - m) ** 2) / (2 * s * s));
 const wave = (p) => g(p, .20, .022, .17) - g(p, .355, .012, .2) + g(p, .395, .014, 1) - g(p, .44, .016, .8) + g(p, .64, .04, .26);
-let boostUntil = 0;
+let boostUntil = 0, looping = false;
 function kick() { boostUntil = performance.now() + 2600; }
 function draw(now) {
-  const dpr = Math.min(2, devicePixelRatio || 1), w = cv.clientWidth, h = cv.clientHeight;
+  const w = cv.clientWidth, h = cv.clientHeight;
+  if (!w || !h) { looping = false; return; }                // not on the home page: stop until it is shown again
+  const dpr = Math.min(2, devicePixelRatio || 1);
   if (cv.width !== Math.round(w * dpr) || cv.height !== Math.round(h * dpr)) { cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); }
   cx.setTransform(dpr, 0, 0, dpr, 0, 0); cx.clearRect(0, 0, w, h);
-  const pitch = w < 620 ? 10 : 13, bw = pitch * .46, n = Math.floor((w - 24) / pitch), x0 = (w - (n - 1) * pitch - bw) / 2;
-  const per = n / Math.max(1, Math.round(n / Math.max(22, n / Math.max(2, Math.round(w / 420))))), mid = h * .53, amp = h * .36, base = bw / 2 + 1;
+  const pitch = w < 620 ? 10 : 13, bw = pitch * .46, n = Math.floor(w / pitch), x0 = 0;
+  const per = n / Math.max(1, Math.round(n / Math.max(22, n / Math.max(2, Math.round(w / 420))))), mid = h * .52, amp = Math.min(h * .4, 170), base = bw / 2 + 1;
   const head = still ? n : ((now / 3600) % 1) * n, boosted = now < boostUntil;
   for (let i = 0; i < n; i++) {
     let up = 0, dn = 0;
@@ -371,16 +460,18 @@ function draw(now) {
     const since = (head - i + n) % n;
     let a = still ? .9 : since < 1 ? 1 : Math.max(.13, 1 - since / (n * .9));
     if (!still && since > n - 2) a = .13;
-    const big = boosted && since < per ? 1.12 : 1; // a new buy: one stronger pass
-    const top = mid - base - up * amp * big, bot = mid + base + dn * amp * big;
-    cx.globalAlpha = a; cx.fillStyle = !still && since < 1 ? '#E5484D' : '#0A0A0A';
+    const bigger = boosted && since < per ? 1.12 : 1;
+    const top = mid - base - up * amp * bigger, bot = mid + base + dn * amp * bigger;
+    cx.globalAlpha = a; cx.fillStyle = !still && since < 1 ? '#E5484D' : '#0A0A0B';
     cx.beginPath(); cx.roundRect ? cx.roundRect(x0 + i * pitch, top, bw, bot - top, bw / 2) : cx.rect(x0 + i * pitch, top, bw, bot - top); cx.fill();
   }
   cx.globalAlpha = 1;
-  if (!still) requestAnimationFrame(draw);
+  if (!still) requestAnimationFrame(draw); else looping = false;
 }
-requestAnimationFrame(draw);
-if (still) addEventListener('resize', () => requestAnimationFrame(draw));
+function startDraw() { if (!looping) { looping = true; requestAnimationFrame(draw); } }
+addEventListener('resize', () => { if (still) startDraw(); });
+
+render(SNAPSHOT); load(); setInterval(load, 10000); setInterval(tick, 100);
 show(location.pathname);
 </script>
 </body>

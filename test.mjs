@@ -94,3 +94,22 @@ console.log('all plan tests passed');
   assert.equal(sellBackAmount(500, 150, 6), 500, 'never more than was bought');
   console.log('all pulse tests passed');
 }
+
+// ---------- admin settings ----------
+{
+  const { cleanSettings } = await import('./settings.mjs');
+  let r = cleanSettings({ pulseSeconds: '30', pulseBuySol: 0.02, sellBackPct: '60', dryRun: 'false', paused: true, junk: 1, PRIVATE_KEY: 'x' });
+  assert.deepEqual(r, { values: { dryRun: false, paused: true, pulseSeconds: 30, pulseBuySol: 0.02, sellBackPct: 60 }, errors: [] }, 'known settings only, strings turned into numbers');
+  assert.equal(cleanSettings({ pulseSeconds: 1 }).errors.length, 1, 'a beat faster than 5s is refused');
+  assert.equal(cleanSettings({ pulseBuySol: 50 }).errors.length, 1, 'a buy over 5 SOL is refused');
+  assert.equal(cleanSettings({ sellBackPct: 101 }).errors.length, 1);
+  assert.equal(cleanSettings({ sellAfterBeats: 2.5 }).errors.length, 1, 'whole beats only');
+  assert.equal(cleanSettings({ pulseBuySol: '' }).errors.length, 1, 'an empty number is refused, not read as 0');
+  assert.equal(cleanSettings({ lifelineMint: 'AnXu9xA4ShbGrPAUoKx4ic91J7hTUxiRcB717chUpump' }).errors.length, 0);
+  assert.equal(cleanSettings({ lifelineMint: 'not an address' }).errors.length, 1);
+  assert.equal(cleanSettings({ lifelineMint: '' }).values.lifelineMint, '', 'the address can be cleared');
+  assert.equal(cleanSettings({ xUrl: 'https://x.com/lifeline' }).errors.length, 0);
+  assert.equal(cleanSettings({ xUrl: 'javascript:alert(1)' }).errors.length, 1, 'only x.com links');
+  assert.throws(() => cleanSettings({ pulseSeconds: 'abc' }, { strict: true }), /Seconds between beats/);
+  console.log('all settings tests passed');
+}

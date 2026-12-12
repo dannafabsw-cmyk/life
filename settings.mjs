@@ -1,0 +1,49 @@
+// The settings the admin panel can change, and what counts as a valid value for each.
+// Pure logic, covered by test.mjs. Secrets (wallet key, RPC, admin password) are not settings.
+
+export const RULES = {
+  dryRun: { type: 'bool', label: 'Test mode' },
+  paused: { type: 'bool', label: 'Paused' },
+  claimFees: { type: 'bool', label: 'Claim creator fees' },
+  pulseSeconds: { type: 'number', min: 5, max: 3600, int: true, label: 'Seconds between beats' },
+  pulseBuySol: { type: 'number', min: 0.001, max: 5, label: 'SOL per buy' },
+  sellBackPct: { type: 'number', min: 0, max: 100, label: 'Percent sold back' },
+  sellAfterBeats: { type: 'number', min: 1, max: 100, int: true, label: 'Beats before the sell-back' },
+  minMcapUsd: { type: 'number', min: 0, max: 1e9, label: 'Market cap floor in USD' },
+  cycleMinutes: { type: 'number', min: 1, max: 1440, label: 'Minutes between fee claims' },
+  reserveSol: { type: 'number', min: 0, max: 10, label: 'SOL kept in reserve' },
+  slippagePct: { type: 'number', min: 1, max: 50, label: 'Slippage percent' },
+  lifelineMint: { type: 'mint', label: '$LIFELINE contract address' },
+  xUrl: { type: 'xurl', label: 'X link' },
+};
+
+// Keeps the known settings from `input`, each checked against its rule.
+// Returns { values, errors }. With strict, a bad value throws instead (used for environment variables).
+export function cleanSettings(input, { strict = false, source = 'setting' } = {}) {
+  const values = {}, errors = [];
+  for (const [key, rule] of Object.entries(RULES)) {
+    if (!input || !(key in input) || input[key] === undefined || input[key] === null) continue;
+    const raw = input[key];
+    if (rule.type === 'bool') {
+      if (typeof raw === 'boolean') values[key] = raw;
+      else if (/^(1|true|yes|on)$/i.test(String(raw))) values[key] = true;
+      else if (/^(0|false|no|off)$/i.test(String(raw))) values[key] = false;
+      else errors.push(`${rule.label} must be on or off.`);
+    } else if (rule.type === 'number') {
+      const v = typeof raw === 'number' ? raw : String(raw).trim() === '' ? NaN : Number(raw);
+      if (!Number.isFinite(v) || v < rule.min || v > rule.max) errors.push(`${rule.label} must be between ${rule.min} and ${rule.max}.`);
+      else if (rule.int && !Number.isInteger(v)) errors.push(`${rule.label} must be a whole number.`);
+      else values[key] = v;
+    } else if (rule.type === 'mint') {
+      const v = String(raw).trim();
+      if (v === '' || /^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(v)) values[key] = v;
+      else errors.push(`${rule.label} doesn't look like a Solana address.`);
+    } else if (rule.type === 'xurl') {
+      const v = String(raw).trim();
+      if (v === '' || /^https:\/\/(x|twitter)\.com\/[A-Za-z0-9_]{1,15}\/?$/.test(v)) values[key] = v;
+      else errors.push(`${rule.label} must look like https://x.com/yourname.`);
+    }
+  }
+  if (strict && errors.length) throw new Error(`Bad ${source}: ${errors.join(' ')}`);
+  return { values, errors };
+}

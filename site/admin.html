@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Lifeline admin</title>
+<link rel="icon" href="/mark-black.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#F3F4F6;--ink:#0A0A0B;--ink2:#3D4148;--mute:#7C818A;--faint:#B4B8BF;--line:#DFE1E5;--buy:#0E9867;--sell:#D4573B;--live:#E5484D;
+  --sans:"Geist",system-ui,-apple-system,"Segoe UI",sans-serif;--mono:"Geist Mono",ui-monospace,"SF Mono",Menlo,monospace;--pad:clamp(16px,2.8vw,38px);color-scheme:light}
+*{box-sizing:border-box} html,body{margin:0} [hidden]{display:none!important}
+body{background:var(--bg);color:var(--ink);font:15px/1.5 var(--sans);-webkit-font-smoothing:antialiased}
+a{color:inherit} .mono{font-family:var(--mono);font-variant-numeric:tabular-nums}
+.wrap{max-width:1180px;margin:0 auto;padding:0 var(--pad)}
+:focus-visible{outline:2px solid var(--ink);outline-offset:2px;border-radius:6px}
+.bar{display:flex;align-items:center;gap:20px;height:60px}
+.brand{display:flex;align-items:center;gap:9px;font-weight:600;font-size:17px;letter-spacing:-.02em;text-decoration:none}
+.brand img{width:26px;height:26px} .brand em{font-style:normal;font-weight:400;color:var(--mute)}
+.bar .rt{margin-left:auto;display:flex;gap:8px}
+.btn{display:inline-flex;align-items:center;justify-content:center;height:38px;padding:0 16px;border-radius:999px;font:500 14px var(--sans);border:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer;white-space:nowrap;text-decoration:none}
+.btn:hover{border-color:#B9BDC4} .btn.solid{background:var(--ink);color:#fff;border-color:var(--ink)} .btn.solid:hover{background:#2A2C30}
+.btn.go{background:var(--live);border-color:var(--live);color:#fff} .btn.go:hover{background:#CF3E43}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+h1{font-size:clamp(30px,4vw,46px);line-height:1.05;letter-spacing:-.035em;font-weight:500;margin:0}
+h2{font-size:18px;font-weight:600;letter-spacing:-.015em;margin:0 0 4px}
+.label{font-size:13px;color:var(--mute)} .help{font-size:13px;color:var(--mute);margin:0}
+input[type=text],input[type=password],input[type=number]{width:100%;height:40px;padding:0 12px;border-radius:8px;border:1px solid var(--line);background:#fff;font:14.5px var(--mono);color:var(--ink)}
+input:focus{outline:2px solid var(--ink);outline-offset:1px;border-color:transparent}
+.err{color:var(--sell);font-size:14px;min-height:21px;margin:8px 0 0} .okmsg{color:var(--buy)}
+
+/* sign in */
+.login{max-width:380px;padding-top:12vh} .login h1{margin-bottom:8px} .login form{margin-top:26px;display:grid;gap:12px}
+
+/* panel */
+.sec{padding:26px 0;border-top:1px solid var(--line)} .sec:first-of-type{border-top:0}
+.mode{display:flex;justify-content:space-between;align-items:flex-end;gap:24px;flex-wrap:wrap;padding:14px 0 30px}
+.mode .state{display:flex;align-items:center;gap:14px} .dot{width:12px;height:12px;border-radius:50%;background:var(--faint);flex:none}
+.dot.live{background:var(--live);animation:ping 1.4s infinite} .dot.paused{background:var(--ink)}
+@keyframes ping{0%{box-shadow:0 0 0 0 rgba(229,72,77,.45)}70%{box-shadow:0 0 0 9px rgba(229,72,77,0)}100%{box-shadow:0 0 0 0 rgba(229,72,77,0)}}
+.mode p{margin:8px 0 0;color:var(--ink2);max-width:60ch}
+.mode .acts{display:flex;gap:8px;flex-wrap:wrap}
+.confirm{margin-top:16px;padding:16px;border:1px solid var(--live);border-radius:12px;max-width:560px;background:#fff}
+.confirm p{margin:0 0 12px;color:var(--ink2)} .confirm .row{display:flex;gap:8px} .confirm input{max-width:160px;text-transform:uppercase}
+.facts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:22px 32px}
+.fact b{display:block;margin-top:4px;font:500 clamp(20px,2.4vw,28px)/1.1 var(--mono);letter-spacing:-.03em;overflow-wrap:anywhere}
+.fact b.sm{font-size:15px;letter-spacing:0;line-height:1.4} .fact .yes{color:var(--buy)} .fact .no{color:var(--sell)}
+@media (max-width:860px){.facts{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px 24px;margin-top:18px}
+.grid .wide{grid-column:span 2}
+.field label{display:block;font-size:13px;color:var(--ink2);margin-bottom:6px;font-weight:500} .field small{display:block;font-size:12.5px;color:var(--mute);margin-top:5px}
+@media (max-width:860px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}} @media (max-width:480px){.grid{grid-template-columns:1fr}.grid .wide{grid-column:auto}}
+.check{display:flex;align-items:center;gap:10px;margin-top:18px;font-size:14.5px} .check input{width:18px;height:18px;accent-color:var(--ink)}
+.save{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin-top:22px}
+.est{font:13px var(--mono);color:var(--mute)}
+.rowbtns{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+table{width:100%;border-collapse:collapse;font-size:14px;margin-top:10px} th,td{text-align:left;padding:9px 16px 9px 0;border-bottom:1px solid var(--line);white-space:nowrap} th{font-weight:400;color:var(--mute);font-size:13px}
+pre{margin:12px 0 0;padding:14px;background:#0A0A0B;color:#D9DCE1;border-radius:10px;font:12px/1.55 var(--mono);height:320px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere}
+</style>
+</head>
+<body>
+
+<!-- sign in -->
+<div class="wrap login" id="login" hidden>
+  <a class="brand" href="/"><img src="/mark-black.svg" alt="">Lifeline <em>admin</em></a>
+  <form id="loginForm" autocomplete="off">
+    <label class="label" for="pw">Admin password</label>
+    <input type="password" id="pw" autocomplete="current-password" required>
+    <button class="btn solid" type="submit">Sign in</button>
+    <p class="err" id="loginErr" role="alert"></p>
+  </form>
+</div>
+
+<!-- panel off -->
+<div class="wrap login" id="off" hidden>
+  <a class="brand" href="/"><img src="/mark-black.svg" alt="">Lifeline <em>admin</em></a>
+  <p style="margin-top:26px">The admin panel is off. Add a variable called <b class="mono">ADMIN_PASSWORD</b> on the server (in Railway: the service's Variables tab) with a long password, then open this page again.</p>
+</div>
+
+<!-- panel -->
+<div id="panel" hidden>
+  <header class="wrap bar">
+    <a class="brand" href="/"><img src="/mark-black.svg" alt="">Lifeline <em>admin</em></a>
+    <div class="rt"><a class="btn" href="/" target="_blank" rel="noopener">View site</a><button class="btn" id="logout" type="button">Sign out</button></div>
+  </header>
+  <main class="wrap">
+    <section class="mode">
+      <div>
+        <div class="state"><span class="dot" id="mDot"></span><h1 id="mTitle">…</h1></div>
+        <p id="mText"></p>
+        <div class="confirm" id="confirm" hidden>
+          <p>Going live means the bot starts sending real trades with the SOL in the Lifeline wallet, starting at the next beat. Type <b>LIVE</b> to confirm.</p>
+          <div class="row"><input type="text" id="confirmTxt" aria-label="Type LIVE to confirm" maxlength="4" autocomplete="off"><button class="btn go" id="confirmGo" type="button" disabled>Go live</button><button class="btn" id="confirmNo" type="button">Cancel</button></div>
+        </div>
+        <p class="help" id="modeHint" style="margin-top:10px"></p>
+        <p class="err" id="modeErr" role="alert"></p>
+      </div>
+      <div class="acts">
+        <button class="btn" id="pauseBtn" type="button">Pause</button>
+        <button class="btn go" id="liveBtn" type="button">Go live</button>
+        <button class="btn" id="testBtn" type="button" hidden>Back to test mode</button>
+      </div>
+    </section>
+
+    <section class="sec">
+      <div class="facts">
+        <div class="fact"><span class="label">Wallet balance</span><b id="fBal">–</b></div>
+        <div class="fact"><span class="label">Next beat</span><b id="fBeat">–</b></div>
+        <div class="fact"><span class="label">Volume so far</span><b id="fVol">–</b></div>
+        <div class="fact"><span class="label">Fees turned into SOL</span><b id="fFees">–</b></div>
+        <div class="fact"><span class="label">Wallet key on the server</span><b class="sm" id="fKey">–</b></div>
+        <div class="fact"><span class="label">RPC on the server</span><b class="sm" id="fRpc">–</b></div>
+        <div class="fact"><span class="label">Lifeline wallet</span><b class="sm mono" id="fWallet">–</b></div>
+        <div class="fact"><span class="label">Coins being traded</span><b class="sm" id="fCoins">–</b></div>
+      </div>
+    </section>
+
+    <section class="sec">
+      <h2>Settings</h2>
+      <p class="help">Saved straight away, kept after restarts, and used from the next beat.</p>
+      <form id="settings" autocomplete="off">
+        <div class="grid">
+          <div class="field"><label for="pulseSeconds">Seconds between beats</label><input type="number" id="pulseSeconds" step="1" min="5" max="3600" required><small>One buy per beat. 5 to 3600.</small></div>
+          <div class="field"><label for="pulseBuySol">SOL per buy</label><input type="number" id="pulseBuySol" step="0.001" min="0.001" max="5" required><small>Size of every buy.</small></div>
+          <div class="field"><label for="sellBackPct">Percent sold back</label><input type="number" id="sellBackPct" step="1" min="0" max="100" required><small>The rest of each buy is kept. 0 = never sell.</small></div>
+          <div class="field"><label for="sellAfterBeats">Beats before the sell-back</label><input type="number" id="sellAfterBeats" step="1" min="1" max="100" required><small>How long after a buy its sell-back happens.</small></div>
+          <div class="field"><label for="minMcapUsd">Market cap floor (USD)</label><input type="number" id="minMcapUsd" step="1" min="0" required><small>Only Heartbeat coins worth at least this are traded.</small></div>
+          <div class="field"><label for="cycleMinutes">Minutes between fee claims</label><input type="number" id="cycleMinutes" step="1" min="1" max="1440" required><small>Also how often the coin list refreshes.</small></div>
+          <div class="field"><label for="reserveSol">SOL kept in reserve</label><input type="number" id="reserveSol" step="0.01" min="0" max="10" required><small>Never spent, so network fees can always be paid.</small></div>
+          <div class="field"><label for="slippagePct">Slippage percent</label><input type="number" id="slippagePct" step="1" min="1" max="50" required><small>How far the price may move during a trade.</small></div>
+          <div class="field wide"><label for="lifelineMint">$LIFELINE contract address</label><input type="text" id="lifelineMint" spellcheck="false"><small>Turns on the Buy buttons and the CA on the site. Never traded by the bot.</small></div>
+          <div class="field wide"><label for="xUrl">X link</label><input type="text" id="xUrl" spellcheck="false" placeholder="https://x.com/yourname"><small>Shown in the site's top bar.</small></div>
+        </div>
+        <label class="check"><input type="checkbox" id="claimFees"> Claim $LIFELINE creator fees automatically (the $BEAT in the wallet is sold for SOL either way)</label>
+        <div class="save"><button class="btn solid" type="submit">Save settings</button><span class="est" id="est"></span></div>
+        <p class="err" id="setErr" role="alert"></p>
+      </form>
+    </section>
+
+    <section class="sec">
+      <h2>Do it now</h2>
+      <p class="help">Both happen on their own on the timer above.</p>
+      <div class="rowbtns"><button class="btn" id="claimNow" type="button">Claim fees and sell them for SOL now</button><button class="btn" id="refreshNow" type="button">Refresh coin list now</button></div>
+      <p class="err" id="actErr" role="alert"></p>
+    </section>
+
+    <section class="sec">
+      <h2>Waiting sell-backs</h2>
+      <p class="help" id="pendNone">None waiting.</p>
+      <table id="pendTable" hidden><thead><tr><th>Coin</th><th>Tokens to sell</th><th>Due</th><th>Tries</th></tr></thead><tbody id="pendRows"></tbody></table>
+    </section>
+
+    <section class="sec">
+      <h2>Log</h2>
+      <p class="help">What the bot has been doing, newest at the bottom.</p>
+      <pre id="logs" tabindex="0" aria-label="Bot log"></pre>
+    </section>
+  </main>
+</div>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const NUMS = ['pulseSeconds', 'pulseBuySol', 'sellBackPct', 'sellAfterBeats', 'minMcapUsd', 'cycleMinutes', 'reserveSol', 'slippagePct'];
+const TEXTS = ['lifelineMint', 'xUrl'];
+let S = null, dirty = false, timer = null;
+
+async function api(path, body) {
+  const r = await fetch('/admin/api/' + path, body === undefined ? { cache: 'no-store' } : { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+  let j = {}; try { j = await r.json(); } catch (e) {}
+  return { status: r.status, ok: r.ok, ...j };
+}
+function view(name) { for (const id of ['login', 'off', 'panel']) $(id).hidden = id !== name; }
+const sol = (n) => n == null ? '–' : Number(n).toFixed(3) + ' SOL';
+
+function paint(s, fillForm) {
+  S = s; const c = s.settings, live = !c.dryRun;
+  $('mDot').className = 'dot' + (c.paused ? ' paused' : live ? ' live' : '');
+  $('mTitle').textContent = c.paused ? (live ? 'Paused (live)' : 'Paused (test mode)') : live ? 'Live' : 'Test mode';
+  $('mText').textContent = c.paused ? 'Nothing is being bought or sold. Sell-backs that are waiting stay waiting until you resume.'
+    : live ? 'Real trades. Every ' + c.pulseSeconds + ' seconds the bot buys ' + c.pulseBuySol + ' SOL of the next coin and later sells ' + c.sellBackPct + '% of it back.'
+    : 'Nothing is sent. The log shows what the bot would do, so you can check it before going live.';
+  $('pauseBtn').textContent = c.paused ? 'Resume' : 'Pause';
+  $('liveBtn').hidden = live; $('testBtn').hidden = !live;
+  $('liveBtn').disabled = !s.canGoLive;
+  $('modeHint').textContent = !s.canGoLive && !live ? 'To go live, first add ' + [!s.hasKey && 'PRIVATE_KEY', !s.hasRpc && 'RPC_URL'].filter(Boolean).join(' and ') + ' as variables on the server (in Railway: Variables). The key is never typed into this page.' : '';
+
+  $('fBal').textContent = s.hasKey ? sol(s.balanceSol) : '–';
+  $('fVol').textContent = sol((s.totals.solBought || 0) + (s.totals.solSold || 0));
+  $('fFees').textContent = sol(s.totals.feesClaimedSol);
+  const yn = (el, ok) => { el.textContent = ok ? 'Set' : 'Missing'; el.className = 'sm ' + (ok ? 'yes' : 'no'); };
+  yn($('fKey'), s.hasKey); yn($('fRpc'), s.hasRpc);
+  $('fWallet').textContent = s.wallet || '–';
+  $('fCoins').textContent = s.tradedCoins.length ? s.tradedCoins.map((x) => '$' + x).join(', ') + ' (of ' + s.trackedCoins + ' tracked)' : 'None above the floor (of ' + s.trackedCoins + ' tracked)';
+
+  if (fillForm || !dirty) {
+    for (const k of NUMS) $(k).value = c[k];
+    for (const k of TEXTS) $(k).value = c[k] || '';
+    $('claimFees').checked = Boolean(c.claimFees); dirty = false;
+  }
+  estimate();
+
+  const rows = $('pendRows'); rows.replaceChildren();
+  for (const p of s.pending) {
+    const tr = document.createElement('tr'), left = Math.round((p.dueAt - Date.now()) / 1000);
+    for (const v of ['$' + p.symbol, Math.round(p.tokens).toLocaleString('en-US'), left > 0 ? 'in ' + left + 's' : 'next beat', String(p.tries)]) { const td = document.createElement('td'); td.className = 'mono'; td.textContent = v; tr.append(td); }
+    rows.append(tr);
+  }
+  $('pendTable').hidden = !s.pending.length; $('pendNone').hidden = Boolean(s.pending.length);
+
+  const pre = $('logs'), stick = pre.scrollTop + pre.clientHeight >= pre.scrollHeight - 30;
+  pre.textContent = s.logs.join('\n'); if (stick) pre.scrollTop = pre.scrollHeight;
+  beat();
+}
+function beat() {
+  if (!S) return;
+  const left = Math.max(0, Math.round((S.nextBeatAt - Date.now()) / 1000));
+  $('fBeat').textContent = S.settings.paused ? 'paused' : left + 's';
+}
+// what the numbers in the form add up to per hour
+function estimate() {
+  const secs = Number($('pulseSeconds').value), buy = Number($('pulseBuySol').value), pct = Number($('sellBackPct').value);
+  if (!(secs > 0) || !(buy > 0)) { $('est').textContent = ''; return; }
+  const perHour = 3600 / secs * buy;
+  $('est').textContent = 'At these numbers: up to ' + Math.round(3600 / secs) + ' buys an hour, ' + perHour.toFixed(2) + ' SOL bought, about ' + (perHour * (1 - pct / 100)).toFixed(2) + ' SOL of it kept.';
+}
+
+async function refresh(fillForm) {
+  const r = await api('state');
+  if (r.status === 503) { view('off'); return; }
+  if (r.status === 401) { view('login'); clearInterval(timer); timer = null; return; }
+  if (!r.ok) return;
+  view('panel'); paint(r, fillForm);
+  if (!timer) timer = setInterval(() => refresh(false), 5000);
+}
+async function save(body, errEl) {
+  errEl.textContent = ''; errEl.classList.remove('okmsg');
+  const r = await api('settings', body);
+  if (r.status === 401) { view('login'); return false; }
+  if (!r.ok) { errEl.textContent = r.error || 'That did not save.'; return false; }
+  paint(r, true); return true;
+}
+
+$('loginForm').addEventListener('submit', async (e) => {
+  e.preventDefault(); $('loginErr').textContent = '';
+  const r = await api('login', { password: $('pw').value });
+  $('pw').value = '';
+  if (!r.ok) { $('loginErr').textContent = r.error || 'Could not sign in.'; return; }
+  refresh(true);
+});
+$('logout').addEventListener('click', async () => { await api('logout', {}); clearInterval(timer); timer = null; view('login'); });
+$('pauseBtn').addEventListener('click', () => save({ paused: !S.settings.paused }, $('modeErr')));
+$('liveBtn').addEventListener('click', () => { $('confirm').hidden = false; $('confirmTxt').value = ''; $('confirmGo').disabled = true; $('confirmTxt').focus(); });
+$('confirmNo').addEventListener('click', () => { $('confirm').hidden = true; });
+$('confirmTxt').addEventListener('input', () => { $('confirmGo').disabled = $('confirmTxt').value.trim().toUpperCase() !== 'LIVE'; });
+$('confirmGo').addEventListener('click', async () => { if (await save({ dryRun: false }, $('modeErr'))) $('confirm').hidden = true; });
+$('testBtn').addEventListener('click', () => save({ dryRun: true }, $('modeErr')));
+$('settings').addEventListener('input', () => { dirty = true; estimate(); });
+$('settings').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const body = { claimFees: $('claimFees').checked };
+  for (const k of NUMS) body[k] = $(k).value;
+  for (const k of TEXTS) body[k] = $(k).value.trim();
+  if (await save(body, $('setErr'))) { $('setErr').textContent = 'Saved.'; $('setErr').classList.add('okmsg'); setTimeout(() => { if ($('setErr').textContent === 'Saved.') $('setErr').textContent = ''; }, 2500); }
+});
+for (const [id, action, done] of [['claimNow', 'claim', 'Claiming on the next tick. Watch the log.'], ['refreshNow', 'refresh', 'Refreshing on the next tick. Watch the log.']]) {
+  $(id).addEventListener('click', async () => {
+    const e = $('actErr'); e.classList.remove('okmsg'); e.textContent = '';
+    const r = await api('action', { action });
+    if (r.status === 401) { view('login'); return; }
+    e.textContent = r.ok ? done : (r.error || 'That did not work.'); if (r.ok) e.classList.add('okmsg');
+    setTimeout(() => refresh(false), 2500);
+  });
+}
+setInterval(beat, 1000);
+refresh(true);
+</script>
+</body>
+</html>

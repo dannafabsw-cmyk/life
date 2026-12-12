@@ -14,6 +14,7 @@ export function fromHeartbeat(c) {
     name: String((c && c.name) || ''),
     image: typeof (c && c.image) === 'string' && /^https:\/\//.test(c.image) ? c.image : '',
     marketCap: price * supply * quoteUsd,
+    price,                       // in the quote asset (SOL unless `quote` says otherwise)
     quote: c && c.quote && c.quote.symbol ? String(c.quote.symbol) : 'SOL',
     locked: Boolean(c && c.lock === 'locked'),
     main: Boolean(c && c.main),
