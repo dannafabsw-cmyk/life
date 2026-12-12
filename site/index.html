@@ -442,17 +442,16 @@ document.querySelectorAll('.chip[data-f]').forEach((c) => c.addEventListener('cl
 
 // countdown to the next beat, with the bar filling as it gets closer
 // The countdown: at zero it holds for a moment while the beat's trades go out, then fetches what they did
-// and starts counting again.
-const HOLD_MS = 2500;
+// and starts again from the full beat (10s).
 let beatAt = 0, holdUntil = 0;
 function tick() {
   if (!data) return;
-  const secs = (data.config && data.config.pulseSeconds) || 10, segs = $('segs').children, now = Date.now();
+  const secs = (data.config && data.config.pulseSeconds) || 10, HOLD_MS = (data.config && data.config.holdMs) || 2500, segs = $('segs').children, now = Date.now();
   const running = beatAt && !data.snapshot && !data.paused;
   if (running && !holdUntil && beatAt <= now) { holdUntil = beatAt + HOLD_MS; kick(); }
   if (holdUntil && now >= holdUntil) {
     holdUntil = 0;
-    beatAt += Math.ceil((now - beatAt + 1) / (secs * 1000)) * secs * 1000;   // the bot's next beat, counted start to start
+    beatAt = now + secs * 1000;   // after the hold the bot waits a full beat, so count down from the top
     load();
   }
   const holding = running && holdUntil > 0;

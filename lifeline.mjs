@@ -373,7 +373,7 @@ function publicData() {
     next: null,   // the next coin is picked at random on the beat, so there is nothing to announce
     feeSymbol: (feeToken() || {}).symbol || 'BEAT',
     config: {
-      maxCoins: cfg.maxCoins, coinsPerBeat: cfg.coinsPerBeat, minMcapUsd: cfg.minMcapUsd, cycleMinutes: cfg.cycleMinutes, pulseSeconds: cfg.pulseSeconds,
+      maxCoins: cfg.maxCoins, coinsPerBeat: cfg.coinsPerBeat, minMcapUsd: cfg.minMcapUsd, cycleMinutes: cfg.cycleMinutes, pulseSeconds: cfg.pulseSeconds, holdMs: HOLD_MS,
       buyPctMin: cfg.buyPctMin, buyPctMax: cfg.buyPctMax, sellBackMin: cfg.sellBackMin, sellBackMax: cfg.sellBackMax,
       sellAfterMin: cfg.sellAfterMin, sellAfterMax: cfg.sellAfterMax,
       lifelineMint: cfg.lifelineMint, xUrl: cfg.xUrl, wallet: wallet ? wallet.publicKey.toBase58() : '',
@@ -554,6 +554,7 @@ log(`Lifeline starting. trading=${off() ? (cfg.paused ? 'OFF' : 'OFF (no PRIVATE
   (wallet ? ` wallet=${wallet.publicKey.toBase58()}` : ''));
 const MARKET_MS = 60000;   // the coin list and market caps refresh every minute
 let nextMarketAt = 0;
+const HOLD_MS = 2500;   // how long the site shows 'Trading now' at zero
 state.nextCycleAt = 0; state.nextBeatAt = 0;
 for (;;) {
   const now = Date.now();
@@ -568,7 +569,7 @@ for (;;) {
   if (now >= state.nextBeatAt) {
     const started = Date.now();
     if (!off()) { try { await beat(); } catch (e) { log(`beat failed: ${e.message}`); } }
-    state.nextBeatAt = Math.max(Date.now(), started + cfg.pulseSeconds * 1000);   // beats are timed start to start
+    state.nextBeatAt = Math.max(Date.now(), started + HOLD_MS + cfg.pulseSeconds * 1000);   // the site shows 'Trading now' for HOLD_MS, then a full countdown
   }
   state.updatedAt = Date.now();
   saveState();
