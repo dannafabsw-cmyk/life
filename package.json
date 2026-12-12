@@ -1,0 +1,17 @@
+{
+  "name": "lifeline",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Buy-only support bot: $LIFELINE creator fees buy Heartbeat coins above a market cap floor.",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "start": "node lifeline.mjs",
+    "test": "node test.mjs"
+  },
+  "dependencies": {
+    "@solana/spl-token": "^0.4.9",
+    "@solana/web3.js": "^1.98.0",
+    "bs58": "^6.0.0"
+  }
+}
