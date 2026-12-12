@@ -75,6 +75,10 @@ main{flex:1;display:flex;flex-direction:column}
 .preview{margin:14px 0 0;font-size:12.5px;color:var(--mute);max-width:56ch}
 .beat{min-width:230px} .beat .num{font-size:clamp(40px,5vw,64px)}
 .segs{display:flex;gap:5px;margin-top:12px} .segs i{flex:1;height:3px;border-radius:2px;background:#2A2D33} .segs i.on{background:var(--ink)}
+/* while a beat's trades go out: the label turns red and the bar pulses */
+.beat.firing .label{color:var(--live)} .beat.firing .segs i{background:var(--live);animation:fire .5s ease-in-out infinite alternate}
+.beat.firing .segs i:nth-child(2n){animation-delay:.12s} .beat.firing .segs i:nth-child(3n){animation-delay:.24s}
+@keyframes fire{from{opacity:.35}to{opacity:1}}
 
 .stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:24px 32px}
 @media (max-width:1040px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
@@ -176,8 +180,8 @@ footer{border-top:1px solid var(--line);margin-top:auto}
       </div>
       <p class="preview" id="preview" hidden></p>
     </div>
-    <div class="beat">
-      <span class="label">Next beat</span>
+    <div class="beat" id="beatBox">
+      <span class="label" id="beatLabel">Next beat</span>
       <b class="num" id="nextBeat">10<i>.0</i><small>s</small></b>
       <div class="segs" id="segs" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
     </div>
@@ -399,7 +403,6 @@ function render(d) {
 
   renderTrades();
   const last = trades.find((b) => b.side !== 'fees');
-  if (last && lastSeen && last.sig !== lastSeen) kick();
   lastSeen = last ? last.sig : lastSeen;
   tick(); drawChart();
 }
@@ -438,23 +441,34 @@ document.querySelectorAll('.chip[data-f]').forEach((c) => c.addEventListener('cl
 }));
 
 // countdown to the next beat, with the bar filling as it gets closer
-let beatAt = 0, lastPoke = 0;
+// The countdown: at zero it holds for a moment while the beat's trades go out, then fetches what they did
+// and starts counting again.
+const HOLD_MS = 2500;
+let beatAt = 0, holdUntil = 0;
 function tick() {
   if (!data) return;
-  const secs = (data.config && data.config.pulseSeconds) || 10, segs = $('segs').children;
+  const secs = (data.config && data.config.pulseSeconds) || 10, segs = $('segs').children, now = Date.now();
   const running = beatAt && !data.snapshot && !data.paused;
-  if (running && beatAt <= Date.now()) {                       // a beat just happened: start the next count and fetch what it did
-    beatAt += Math.ceil((Date.now() - beatAt + 1) / (secs * 1000)) * secs * 1000;
-    if (Date.now() - lastPoke > 2500) { lastPoke = Date.now(); setTimeout(load, 1200); }
+  if (running && !holdUntil && beatAt <= now) { holdUntil = beatAt + HOLD_MS; kick(); }
+  if (holdUntil && now >= holdUntil) {
+    holdUntil = 0;
+    beatAt += Math.ceil((now - beatAt + 1) / (secs * 1000)) * secs * 1000;   // the bot's next beat, counted start to start
+    load();
   }
-  const left = running ? Math.max(0, (beatAt - Date.now()) / 1000) : secs;
+  const holding = running && holdUntil > 0;
+  $('beatBox').classList.toggle('firing', holding);
+  $('beatLabel').textContent = holding ? 'Trading now' : 'Next beat';
+  const left = running ? (holding ? 0 : Math.max(0, (beatAt - now) / 1000)) : secs;
   big($('nextBeat'), left, 's', running ? 1 : 0);
-  const done = running ? Math.min(1, 1 - left / secs) : 0;
+  const done = running ? (holding ? 1 : Math.min(1, 1 - left / secs)) : 0;
   for (let i = 0; i < segs.length; i++) segs[i].classList.toggle('on', done > 0 && i < Math.ceil(done * segs.length));
 }
 async function load() {
-  try { const r = await fetch('/data.json', { cache: 'no-store' }); if (!r.ok) throw new Error(r.status); const d = await r.json(); if (d.nextBeatAt > Date.now() || !beatAt) beatAt = d.nextBeatAt || 0; render(d); }
-  catch (e) { if (!data) render(SNAPSHOT); }
+  try {
+    const r = await fetch('/data.json', { cache: 'no-store' }); if (!r.ok) throw new Error(r.status); const d = await r.json();
+    if (!holdUntil && d.nextBeatAt && (d.nextBeatAt > Date.now() || !beatAt)) beatAt = d.nextBeatAt;
+    render(d);
+  } catch (e) { if (!data) render(SNAPSHOT); }
 }
 $('ca').addEventListener('click', async () => {
   const m = data && data.config && data.config.lifelineMint, ca = $('ca'); if (!m) return;

@@ -113,6 +113,10 @@ const ENV_SETTINGS = cleanSettings({
   reserveSol: env('RESERVE_SOL', '0.05'), slippagePct: env('SLIPPAGE_PCT', '15'),
   claimFees: bool('CLAIM_FEES', true), lifelineMint: env('LIFELINE_MINT'), xUrl: env('X_URL'),
 }, { strict: true, source: 'environment variable' }).values;
+// The panel sets only these. How it trades is automatic: the defaults above (environment variables can still tune them).
+const PANEL_KEYS = ['paused', 'lifelineMint', 'xUrl'];
+const panelOnly = (o) => Object.fromEntries(Object.entries(o || {}).filter(([k]) => PANEL_KEYS.includes(k)));
+state.settings = panelOnly(state.settings);   // older saved trading settings are dropped, so the automatic ones apply
 const cfg = { ...ENV_SETTINGS, ...cleanSettings(state.settings).values };
 if (checkRanges(cfg).length) throw new Error(checkRanges(cfg).join(' '));
 // Trading is on only when the switch is on and the wallet key and RPC are there.
@@ -255,6 +259,7 @@ function record(side, coin, sol, tokens, sig) {
 }
 
 // ---------- the cycle: refresh the coin list, claim fees ----------
+let lastTraded = '';
 async function cycle({ claim = true } = {}) {
   const coins = await loadCoins();
   const r = rules();
@@ -262,8 +267,10 @@ async function cycle({ claim = true } = {}) {
   if (claim && !off() && cfg.claimFees) await claimFees();
   if (claim && !off()) await convertFees();
   const ok = eligible(state.market, r);
-  log(`${coins.length} Heartbeat coins, top ${ok.length} get traded: ${ok.map((c) => c.symbol).join(', ') || 'none'}${off() ? ' (trading is off)' : ''}`);
-  if (!off()) state.totals.cycles += 1;
+  const line = ok.map((c) => c.symbol).join(', ');
+  if (claim || line !== lastTraded) log(`${coins.length} Heartbeat coins, top ${ok.length} get traded: ${ok.map((c) => c.symbol).join(', ') || 'none'}${off() ? ' (trading is off)' : ''}`);
+  lastTraded = line;
+  if (claim && !off()) state.totals.cycles += 1;
 }
 
 // ---------- one beat: sell back what's due, then buy the coins, all at once ----------
@@ -437,7 +444,7 @@ async function adminState() {
 }
 
 function applySettings(input) {
-  const { values, errors } = cleanSettings(input);
+  const { values, errors } = cleanSettings(panelOnly(input));
   if (errors.length) return { errors };
   const rangeErrors = checkRanges({ ...cfg, ...values });
   if (rangeErrors.length) return { errors: rangeErrors };
@@ -545,13 +552,17 @@ http.createServer((req, res) => {
 // One loop, so a fee claim and a trade never run at the same moment.
 log(`Lifeline starting. trading=${off() ? (cfg.paused ? 'OFF' : 'OFF (no PRIVATE_KEY or RPC_URL)') : 'ON'}, top ${cfg.maxCoins} coins${cfg.minMcapUsd ? ` over $${cfg.minMcapUsd}` : ''}, ${cfg.coinsPerBeat} bought per beat, beat=${cfg.pulseSeconds}s, each beat uses ${cfg.buyPctMin}-${cfg.buyPctMax}% of the wallet (max ${cfg.maxBuySol} SOL per buy), sell back ${cfg.sellBackMin}-${cfg.sellBackMax}% after ${cfg.sellAfterMin}-${cfg.sellAfterMax} beats` +
   (wallet ? ` wallet=${wallet.publicKey.toBase58()}` : ''));
+const MARKET_MS = 60000;   // the coin list and market caps refresh every minute
+let nextMarketAt = 0;
 state.nextCycleAt = 0; state.nextBeatAt = 0;
 for (;;) {
   const now = Date.now();
-  if (now >= state.nextCycleAt || jobs.refresh) {
-    const asked = jobs.refresh && now < state.nextCycleAt; jobs.refresh = false;
-    try { await cycle({ claim: !asked }); } catch (e) { log(`cycle failed: ${e.message}`); }
-    if (!asked) state.nextCycleAt = Date.now() + cfg.cycleMinutes * 60000;
+  const claimDue = now >= state.nextCycleAt;
+  if (claimDue || now >= nextMarketAt || jobs.refresh) {
+    jobs.refresh = false;
+    try { await cycle({ claim: claimDue }); } catch (e) { log(`cycle failed: ${e.message}`); }
+    nextMarketAt = Date.now() + MARKET_MS;
+    if (claimDue) state.nextCycleAt = Date.now() + cfg.cycleMinutes * 60000;
   }
   if (jobs.claim) { jobs.claim = false; if (canGoLive()) { await claimFees(); await convertFees(); } }
   if (now >= state.nextBeatAt) {
@@ -561,5 +572,5 @@ for (;;) {
   }
   state.updatedAt = Date.now();
   saveState();
-  await sleep(1000);
+  await sleep(Math.max(50, Math.min(1000, state.nextBeatAt - Date.now())));
 }

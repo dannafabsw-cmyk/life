@@ -103,52 +103,24 @@ pre{margin:12px 0 0;padding:14px;background:#050506;border:1px solid var(--line)
         <div class="fact"><span class="label">Next beat</span><b id="fBeat">–</b></div>
         <div class="fact"><span class="label">Volume so far</span><b id="fVol">–</b></div>
         <div class="fact"><span class="label">Fees turned into SOL</span><b id="fFees">–</b></div>
-        <div class="fact"><span class="label">Wallet key on the server</span><b class="sm" id="fKey">–</b></div>
-        <div class="fact"><span class="label">RPC on the server</span><b class="sm" id="fRpc">–</b></div>
+        <div class="fact"><span class="label">Server setup</span><b class="sm" id="fKey">–</b></div>
         <div class="fact"><span class="label">Lifeline wallet</span><b class="sm mono" id="fWallet">–</b></div>
+        <div class="fact"><span class="label">Sell-backs</span><b class="sm" id="fPend">–</b></div>
         <div class="fact"><span class="label">Coins being traded</span><b class="sm" id="fCoins">–</b></div>
       </div>
     </section>
 
     <section class="sec">
-      <h2>Settings</h2>
-      <p class="help">Saved straight away, kept after restarts, and used from the next beat.</p>
+      <h2>Links</h2>
+      <p class="help">Shown on the site. Everything about how it trades runs on its own.</p>
       <form id="settings" autocomplete="off">
         <div class="grid">
-          <div class="field"><label for="pulseSeconds">Seconds between beats</label><input type="number" id="pulseSeconds" step="1" min="5" max="3600" required><small>One round of buys per beat. 5 to 3600.</small></div>
-          <div class="field"><label for="buyPctMin">Smallest beat, % of wallet</label><input type="number" id="buyPctMin" step="0.1" min="0.1" max="50" required><small>Each beat uses a random share of the free SOL…</small></div>
-          <div class="field"><label for="buyPctMax">Biggest beat, % of wallet</label><input type="number" id="buyPctMax" step="0.1" min="0.1" max="50" required><small>…between these two, split equally across the coins.</small></div>
-          <div class="field"><label for="maxBuySol">Largest single buy (SOL)</label><input type="number" id="maxBuySol" step="0.01" min="0.005" max="10" required><small>A cap, however full the wallet gets.</small></div>
-          <div class="field"><label for="sellBackMin">Smallest sell-back %</label><input type="number" id="sellBackMin" step="1" min="0" max="100" required><small>Each buy sells back a random share…</small></div>
-          <div class="field"><label for="sellBackMax">Biggest sell-back %</label><input type="number" id="sellBackMax" step="1" min="0" max="100" required><small>…between these two. The rest is kept.</small></div>
-          <div class="field"><label for="sellAfterMin">Soonest sell-back (beats)</label><input type="number" id="sellAfterMin" step="1" min="1" max="100" required><small>The sell-back lands a random number…</small></div>
-          <div class="field"><label for="sellAfterMax">Latest sell-back (beats)</label><input type="number" id="sellAfterMax" step="1" min="1" max="100" required><small>…of beats after its buy.</small></div>
-          <div class="field"><label for="maxCoins">Coins traded</label><input type="number" id="maxCoins" step="1" min="1" max="50" required><small>The biggest this many Heartbeat coins by market cap.</small></div>
-          <div class="field"><label for="coinsPerBeat">Coins bought per beat</label><input type="number" id="coinsPerBeat" step="1" min="1" max="50" required><small>Same as coins traded = all at once. Fewer = that many picked at random.</small></div>
-          <div class="field"><label for="minMcapUsd">Market cap floor (USD)</label><input type="number" id="minMcapUsd" step="1" min="0" required><small>0 = no floor, just the top coins.</small></div>
-          <div class="field"><label for="cycleMinutes">Minutes between fee claims</label><input type="number" id="cycleMinutes" step="1" min="1" max="1440" required><small>Also how often the coin list refreshes.</small></div>
-          <div class="field"><label for="reserveSol">SOL kept in reserve</label><input type="number" id="reserveSol" step="0.01" min="0" max="10" required><small>Never spent, so network fees can always be paid.</small></div>
-          <div class="field"><label for="slippagePct">Slippage percent</label><input type="number" id="slippagePct" step="1" min="1" max="50" required><small>How far the price may move during a trade.</small></div>
-          <div class="field wide"><label for="lifelineMint">$LIFELINE contract address</label><input type="text" id="lifelineMint" spellcheck="false"><small>Turns on the Buy buttons and the CA on the site. Never traded by the bot.</small></div>
+          <div class="field wide"><label for="lifelineMint">$LIFELINE contract address</label><input type="text" id="lifelineMint" spellcheck="false"><small>Turns on the Buy buttons and the CA on the site.</small></div>
           <div class="field wide"><label for="xUrl">X link</label><input type="text" id="xUrl" spellcheck="false" placeholder="https://x.com/yourname"><small>Shown in the site's top bar.</small></div>
         </div>
-        <label class="check"><input type="checkbox" id="claimFees"> Claim $LIFELINE creator fees automatically. You can still claim by hand; any $BEAT in the wallet is sold for SOL either way.</label>
-        <div class="save"><button class="btn solid" type="submit">Save settings</button><span class="est" id="est"></span></div>
+        <div class="save"><button class="btn solid" type="submit">Save</button></div>
         <p class="err" id="setErr" role="alert"></p>
       </form>
-    </section>
-
-    <section class="sec">
-      <h2>Do it now</h2>
-      <p class="help">Both happen on their own on the timer above.</p>
-      <div class="rowbtns"><button class="btn" id="claimNow" type="button">Claim fees and sell them for SOL now</button><button class="btn" id="refreshNow" type="button">Refresh coin list now</button></div>
-      <p class="err" id="actErr" role="alert"></p>
-    </section>
-
-    <section class="sec">
-      <h2>Waiting sell-backs</h2>
-      <p class="help" id="pendNone">None waiting.</p>
-      <table id="pendTable" hidden><thead><tr><th>Coin</th><th>Tokens to sell</th><th>Share of the buy</th><th>Due</th><th>Tries</th></tr></thead><tbody id="pendRows"></tbody></table>
     </section>
 
     <section class="sec">
@@ -161,7 +133,7 @@ pre{margin:12px 0 0;padding:14px;background:#050506;border:1px solid var(--line)
 
 <script>
 const $ = (id) => document.getElementById(id);
-const NUMS = ['pulseSeconds', 'buyPctMin', 'buyPctMax', 'maxBuySol', 'sellBackMin', 'sellBackMax', 'sellAfterMin', 'sellAfterMax', 'maxCoins', 'coinsPerBeat', 'minMcapUsd', 'cycleMinutes', 'reserveSol', 'slippagePct'];
+const NUMS = [];
 const TEXTS = ['lifelineMint', 'xUrl'];
 let S = null, dirty = false, timer = null;
 
@@ -178,7 +150,7 @@ function paint(s, fillForm) {
   $('viewSite').hidden = !s.siteUrl; if (s.siteUrl) $('viewSite').href = s.siteUrl;
   $('mDot').className = 'dot' + (on ? ' live' : ' paused');
   $('mTitle').textContent = on ? 'Trading is on' : 'Trading is off';
-  $('mText').textContent = on ? 'Every ' + c.pulseSeconds + ' seconds the bot buys ' + (c.coinsPerBeat >= c.maxCoins ? 'all ' + c.maxCoins + ' top coins' : c.coinsPerBeat + ' of the top ' + c.maxCoins + ' coins') + ' with ' + c.buyPctMin + '–' + c.buyPctMax + '% of the free SOL, then sells ' + c.sellBackMin + '–' + c.sellBackMax + '% of each buy back ' + c.sellAfterMin + '–' + c.sellAfterMax + ' beats later.'
+  $('mText').textContent = on ? 'Every ' + c.pulseSeconds + ' seconds it buys the top ' + c.maxCoins + ' Heartbeat coins, sells part back a few beats later, and keeps the rest. Fees are claimed and turned into SOL every ' + c.cycleMinutes + ' minutes. Buy sizes follow the wallet on their own.'
     : 'Nothing is being bought or sold, and no fees are claimed. Sell-backs that are waiting stay waiting until you turn it back on.';
   const btn = $('tradeBtn'); btn.textContent = on ? 'Turn trading off' : 'Turn trading on'; btn.className = 'btn ' + (on ? '' : 'solid'); btn.disabled = !on && !s.canGoLive;
   $('modeHint').textContent = !s.canGoLive ? 'To turn trading on, first add ' + [!s.hasKey && 'PRIVATE_KEY', !s.hasRpc && 'RPC_URL'].filter(Boolean).join(' and ') + ' as variables on the server (in Railway: Variables). The key is never typed into this page.' : '';
@@ -187,24 +159,18 @@ function paint(s, fillForm) {
   $('fVol').textContent = sol((s.totals.solBought || 0) + (s.totals.solSold || 0));
   $('fFees').textContent = sol(s.totals.feesClaimedSol);
   const yn = (el, ok) => { el.textContent = ok ? 'Set' : 'Missing'; el.className = 'sm ' + (ok ? 'yes' : 'no'); };
-  yn($('fKey'), s.hasKey); yn($('fRpc'), s.hasRpc);
+  const miss = [!s.hasKey && 'PRIVATE_KEY', !s.hasRpc && 'RPC_URL'].filter(Boolean);
+  $('fKey').textContent = miss.length ? miss.join(' and ') + ' missing' : 'Ready'; $('fKey').className = 'sm ' + (miss.length ? 'no' : 'yes');
   $('fWallet').textContent = s.wallet || '–';
   $('fCoins').textContent = s.tradedCoins.length ? s.tradedCoins.map((x) => '$' + x).join(', ') + ' (of ' + s.trackedCoins + ' tracked)' : 'None above the floor (of ' + s.trackedCoins + ' tracked)';
 
   if (fillForm || !dirty) {
     for (const k of NUMS) $(k).value = c[k];
     for (const k of TEXTS) $(k).value = c[k] || '';
-    $('claimFees').checked = Boolean(c.claimFees); dirty = false;
+    dirty = false;
   }
-  estimate();
 
-  const rows = $('pendRows'); rows.replaceChildren();
-  for (const p of s.pending) {
-    const tr = document.createElement('tr'), left = Math.round((p.dueAt - Date.now()) / 1000);
-    for (const v of ['$' + p.symbol, Math.round(p.tokens).toLocaleString('en-US'), p.pct != null ? p.pct + '%' : '–', left > 0 ? 'in ' + left + 's' : 'next beat', String(p.tries)]) { const td = document.createElement('td'); td.className = 'mono'; td.textContent = v; tr.append(td); }
-    rows.append(tr);
-  }
-  $('pendTable').hidden = !s.pending.length; $('pendNone').hidden = Boolean(s.pending.length);
+  $('fPend').textContent = s.pending.length ? s.pending.length + ' waiting' : 'none waiting';
 
   const pre = $('logs'), stick = pre.scrollTop + pre.clientHeight >= pre.scrollHeight - 30;
   pre.textContent = s.logs.join('\n'); if (stick) pre.scrollTop = pre.scrollHeight;
@@ -215,17 +181,6 @@ function beat() {
   const left = Math.max(0, Math.round((S.nextBeatAt - Date.now()) / 1000));
   $('fBeat').textContent = S.tradingOn ? left + 's' : 'off';
 }
-// what the numbers in the form mean for the wallet as it is right now
-function estimate() {
-  const v = (k) => Number($(k).value), lo = Math.min(v('buyPctMin'), v('buyPctMax')), hi = Math.max(v('buyPctMin'), v('buyPctMax'));
-  const n = Math.max(1, Math.min(v('coinsPerBeat'), v('maxCoins')));
-  if (!S || S.balanceSol == null || !(hi > 0)) { $('est').textContent = hi > 0 ? 'Each beat: ' + lo + '–' + hi + '% of the free SOL, split across ' + n + ' coin' + (n === 1 ? '' : 's') + '.' : ''; return; }
-  const free = Math.max(0, S.balanceSol - v('reserveSol')), cap = v('maxBuySol') || Infinity, each = (pct) => Math.max(S.minBuySol, Math.min(cap, free * pct / 100 / n));
-  $('est').textContent = free < S.minBuySol + S.txCostSol ? 'The wallet has ' + free.toFixed(3) + ' SOL free: not enough for a buy yet.'
-    : 'With ' + free.toFixed(3) + ' SOL free, each beat buys ' + n + ' coin' + (n === 1 ? '' : 's') + ' at about ' + each(lo).toFixed(3) + '–' + each(hi).toFixed(3) + ' SOL each.'
-      + (free * lo / 100 < n * S.minBuySol ? ' When a beat\'s share is too small for all ' + n + ', it buys fewer coins that beat (no buy goes under ' + S.minBuySol + ' SOL).' : '');
-}
-
 async function refresh(fillForm) {
   const r = await api('state');
   if (r.status === 503) { view('off'); return; }
@@ -251,23 +206,14 @@ $('loginForm').addEventListener('submit', async (e) => {
 });
 $('logout').addEventListener('click', async () => { await api('logout', {}); clearInterval(timer); timer = null; view('login'); });
 $('tradeBtn').addEventListener('click', () => save({ paused: S.tradingOn }, $('modeErr')));
-$('settings').addEventListener('input', () => { dirty = true; estimate(); });
+$('settings').addEventListener('input', () => { dirty = true; });
 $('settings').addEventListener('submit', async (e) => {
   e.preventDefault();
-  const body = { claimFees: $('claimFees').checked };
+  const body = {};
   for (const k of NUMS) body[k] = $(k).value;
   for (const k of TEXTS) body[k] = $(k).value.trim();
   if (await save(body, $('setErr'))) { $('setErr').textContent = 'Saved.'; $('setErr').classList.add('okmsg'); setTimeout(() => { if ($('setErr').textContent === 'Saved.') $('setErr').textContent = ''; }, 2500); }
 });
-for (const [id, action, done] of [['claimNow', 'claim', 'Claiming on the next tick. Watch the log.'], ['refreshNow', 'refresh', 'Refreshing on the next tick. Watch the log.']]) {
-  $(id).addEventListener('click', async () => {
-    const e = $('actErr'); e.classList.remove('okmsg'); e.textContent = '';
-    const r = await api('action', { action });
-    if (r.status === 401) { view('login'); return; }
-    e.textContent = r.ok ? done : (r.error || 'That did not work.'); if (r.ok) e.classList.add('okmsg');
-    setTimeout(() => refresh(false), 2500);
-  });
-}
 setInterval(beat, 1000);
 refresh(true);
 </script>

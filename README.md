@@ -38,9 +38,10 @@ The site and its live `data.json` are served on `PORT`. Pages: `/`, `/how`, `/co
 
 Set `ADMIN_PASSWORD` and open `/admin`. To keep the panel off the public domain, also set `ADMIN_HOST` to
 another domain of the same service (for example the `*.up.railway.app` one): the panel then opens at
-the root of that domain, and `/admin` answers "Not found" on every other domain. From there you can turn trading on and off,
-change the pulse settings, set the $LIFELINE contract address and X link, claim fees now, and read the
-bot's log. Settings saved there are kept in `DATA_DIR` and win over the environment variables.
+the root of that domain, and `/admin` answers "Not found" on every other domain. From there you turn trading on and off, set the $LIFELINE contract address and X
+link, and read the bot's log. How it trades is automatic: the defaults below, which environment
+variables can still tune. The coin list and market caps refresh every minute; fees are claimed every
+`CYCLE_MINUTES`.
 The wallet key and RPC are only ever set as environment variables; the panel just shows whether
 they are set. Five wrong passwords lock sign-in for 15 minutes.
 
