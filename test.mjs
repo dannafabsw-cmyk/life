@@ -125,17 +125,18 @@ console.log('all plan tests passed');
   assert.equal(eligible(coins, { ...r, maxCoins: 10 }).some((c) => c.mint === 'DOG' || c.mint === 'BEAT' || c.mint === 'PEND'), false, 'BEAT-paired, unlocked and $BEAT are still left out');
   for (let i = 0; i < 200; i++) { const v = between(40, 80); assert.ok(v >= 40 && v <= 80); }
   assert.equal(between(80, 40, () => 0), 40, 'either order');
-  const b = { pctMin: 2, pctMax: 6, maxSol: 0.5, minSol: 0.005, costSol: 0.003 };
-  assert.deepEqual(splitBudget({ ...b, coins: 1, freeSol: 1, rand: () => 0 }), { count: 1, sol: 0.02 }, 'one coin: 2% of 1 SOL');
-  assert.deepEqual(splitBudget({ ...b, coins: 10, freeSol: 10, rand: () => 0 }), { count: 10, sol: 0.02 }, 'ten coins: 2% of 10 SOL split ten ways');
-  assert.deepEqual(splitBudget({ ...b, coins: 10, freeSol: 10, rand: () => 1 }), { count: 10, sol: 0.06 });
+  const b = { pctMin: 30, pctMax: 40, maxSol: 0.5, minSol: 0.002, costSol: 0.003 };
+  assert.deepEqual(splitBudget({ ...b, coins: 1, freeSol: 1, rand: () => 0 }), { count: 1, sol: 0.3 }, 'one coin: 30% of 1 SOL');
+  assert.deepEqual(splitBudget({ ...b, coins: 10, freeSol: 10, rand: () => 0 }), { count: 10, sol: 0.3 }, 'ten coins: 30% of 10 SOL split ten ways');
+  assert.deepEqual(splitBudget({ ...b, coins: 10, freeSol: 10, rand: () => 1 }), { count: 10, sol: 0.4 });
+  assert.deepEqual(splitBudget({ ...b, coins: 10, freeSol: 5, rand: () => 0 }), { count: 10, sol: 0.15 }, '5 SOL: 0.15 per coin at 30%');
   assert.deepEqual(splitBudget({ ...b, coins: 10, freeSol: 1000, rand: () => 1 }), { count: 10, sol: 0.5 }, 'each buy capped at the largest single buy');
-  assert.deepEqual(splitBudget({ ...b, coins: 10, freeSol: 1, rand: () => 0 }), { count: 4, sol: 0.005 }, '2% of 1 SOL only covers 4 buys of the minimum size');
-  assert.deepEqual(splitBudget({ ...b, coins: 10, freeSol: 0.1, rand: () => 0 }), { count: 1, sol: 0.005 }, 'a small wallet still makes one minimum buy');
-  assert.deepEqual(splitBudget({ ...b, coins: 10, freeSol: 0.006 }), { count: 0, sol: 0 }, 'not enough for a buy and its costs: wait');
+  assert.deepEqual(splitBudget({ ...b, coins: 10, freeSol: 0.04, rand: () => 0 }), { count: 8, sol: 0.002 }, 'a tiny wallet buys as many as it can cover at the smallest size');
+  assert.deepEqual(splitBudget({ ...b, coins: 10, freeSol: 0.1, rand: () => 0 }), { count: 10, sol: 0.003 }, 'a small wallet still buys all ten');
+  assert.deepEqual(splitBudget({ ...b, coins: 10, freeSol: 0.004 }), { count: 0, sol: 0 }, 'not enough for a buy and its costs: wait');
   assert.deepEqual(splitBudget({ ...b, coins: 0, freeSol: 5 }), { count: 0, sol: 0 });
   for (let i = 0; i < 300; i++) { const f = Math.random() * 20, n = 1 + Math.floor(Math.random() * 10), r = splitBudget({ ...b, coins: n, freeSol: f });
-    assert.ok(r.count === 0 || (r.count <= n && r.sol >= 0.005 && r.sol <= 0.5 && r.count * (r.sol + 0.003) <= f + 1e-9), 'within limits ' + f + ' ' + JSON.stringify(r)); }
+    assert.ok(r.count === 0 || (r.count <= n && r.sol >= 0.002 && r.sol <= 0.5 && r.count * (r.sol + 0.003) <= f + 1e-9), 'within limits ' + f + ' ' + JSON.stringify(r)); }
   const ten = Array.from({ length: 10 }, (_, i) => ({ mint: 'C' + i }));
   assert.equal(new Set(pickCoins(ten, 10).map((c) => c.mint)).size, 10, 'all ten, no repeats');
   assert.equal(new Set(pickCoins(ten, 4).map((c) => c.mint)).size, 4, 'four different coins');

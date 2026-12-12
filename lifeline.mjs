@@ -48,7 +48,7 @@ const PRIORITY_FEE_SOL = Number(env('PRIORITY_FEE_SOL', '0.0001')) || 0.0001;
 const PORT = Number(env('PORT', '3000')) || 3000;
 const DATA_DIR = path.resolve(ROOT, env('DATA_DIR', 'data'));
 const TX_COST_SOL = 0.003; // kept free on top of each buy for PumpPortal's fee, network and priority fees
-const MIN_BUY_SOL = 0.005; // smaller buys would lose most of themselves to fees
+const MIN_BUY_SOL = 0.002; // smallest buy; below this fees eat too much of it
 
 function loadWallet() {
   const raw = env('PRIVATE_KEY');
@@ -135,7 +135,7 @@ const ENV_SETTINGS = cleanSettings({
   paused: !bool('TRADING', false),   // trading starts off; it is switched on in the admin panel and stays on after restarts
   maxCoins: env('MAX_COINS', '10'), coinsPerBeat: env('COINS_PER_BEAT', '10'), minMcapUsd: env('MIN_MCAP_USD', '0'), cycleMinutes: env('CYCLE_MINUTES', '10'),
   pulseSeconds: env('PULSE_SECONDS', '10'),
-  buyPctMin: env('BUY_PCT_MIN', '2'), buyPctMax: env('BUY_PCT_MAX', '6'), maxBuySol: env('MAX_BUY_SOL', '0.5'),
+  buyPctMin: env('BUY_PCT_MIN', '30'), buyPctMax: env('BUY_PCT_MAX', '40'), maxBuySol: env('MAX_BUY_SOL', '0.5'),
   sellBackMin: env('SELL_BACK_MIN', '40'), sellBackMax: env('SELL_BACK_MAX', '80'),
   sellAfterMin: env('SELL_AFTER_MIN', '1'), sellAfterMax: env('SELL_AFTER_MAX', '4'),
   reserveSol: env('RESERVE_SOL', '0.05'), slippagePct: env('SLIPPAGE_PCT', '15'),

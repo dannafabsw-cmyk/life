@@ -79,7 +79,7 @@ export function splitBudget({ freeSol, pctMin, pctMax, coins, maxSol, minSol, co
   if (!(coins > 0) || !(freeSol > 0)) return { count: 0, sol: 0 };
   const budget = freeSol * between(pctMin, pctMax, rand) / 100;
   let count = Math.floor(coins), sol = Math.min(maxSol, budget / count);
-  if (sol < minSol) { sol = minSol; count = Math.max(1, Math.min(count, Math.floor(budget / minSol + 1e-9))); }
+  if (sol < minSol) sol = minSol;   // every coin still gets bought, at the smallest buy size
   count = Math.min(count, Math.floor(freeSol / (sol + costSol) + 1e-9));   // never more than the wallet can cover
   if (count <= 0) return { count: 0, sol: 0 };
   return { count, sol: Math.floor(sol * 1e4) / 1e4 };

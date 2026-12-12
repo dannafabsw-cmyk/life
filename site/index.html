@@ -308,7 +308,7 @@ function kick() { const m = $('logo'); m.classList.add('kick'); setTimeout(() =>
 // hrtbt.fun/api/coins on Dec 12, 2026. No trades or totals are made up.
 const SNAPSHOT = { snapshot: true, paused: false, updatedAt: null, nextCycleAt: null, nextBeatAt: null, next: null,
   feeSymbol: 'BEAT', solUsd: 0, history: [],
-  config: { maxCoins: 10, coinsPerBeat: 10, minMcapUsd: 0, cycleMinutes: 10, pulseSeconds: 10, buyPctMin: 2, buyPctMax: 6, sellBackMin: 40, sellBackMax: 80, sellAfterMin: 1, sellAfterMax: 4, lifelineMint: '', xUrl: '', wallet: '' },
+  config: { maxCoins: 10, coinsPerBeat: 10, minMcapUsd: 0, cycleMinutes: 10, pulseSeconds: 10, buyPctMin: 30, buyPctMax: 40, sellBackMin: 40, sellBackMax: 80, sellAfterMin: 1, sellAfterMax: 4, lifelineMint: '', xUrl: '', wallet: '' },
   totals: { solBought: 0, solSold: 0, buys: 0, sells: 0, feesClaimedSol: 0, cycles: 0 }, trades: [],
   coins: [["AnXu9xA4ShbGrPAUoKx4ic91J7hTUxiRcB717chUpump","MM","Market Maker",24225],["5HnWfbLFUoNcY7SZsWyrqTMRgZf9ATNUP1GyonuZpump","SNOWBALL","Snowball",13703],["AZe5XrrchHbaRAaD3wCsjJkpFyWk5ZWofcyHQgM4SNwH","SCAT","Snowfall Cat",6960],["5GmdzLSjooL2e4yTrnzMHSbARwuE4WkWHhtQ5jom6ZkX","HCAT","Heartbeat Cat",5317],["Avdi2yk9D4DxdsRQp3Bgz9jNmTtsM1GUmy4Uq8et5xFn","BURN","Burn",3679],["2j8GLxJ9JkcnwWaf8d1zwbRvov861fEM8sQ83zg4cmQc","SINU","Snowfall Inu",3265],["A7VcJ7QEdMntYgPkHQP99KzpbuMB86LWLHuXQR4Vpump","RATE","Heart Rate",3045],["6ez9muL4rXk3PFQojakdS1Xc2zwbeLwBR8bjkWhkpump","VCAT","Volume Cat",2857],["FqM7eu1JtRWFDUPaCjRV22kipvREQVQGqtyaPXnzpump","ILY","There Is No Meme, I Love You",2771],["B6eFR6k3DFNoP3JvjiwAX6PSGhSFPdQWvVqJhb3jU6kf","HINU","Heartbeat Inu",2518],["4AWy9fcx4CddJJw59zzUhQbMKbsqLxqumj1jw5TjAFCD","FAUCAT","Faucat",2488],["5GaSXPQ6NL6P5doVRsTGY9QCc9Wthbr12D4rpsgEWwvj","LIQUITITTY","liquititty",2216]]
     .slice(0, 10).map(([mint, symbol, name, marketCap]) => ({ mint, symbol, name, image: '', marketCap, status: 'ok', solBought: 0, solSold: 0, buys: 0, sells: 0, lastTradeAt: null, spark: [] })) };
@@ -319,7 +319,7 @@ function render(d) {
   const cfg = d.config || {}, t = d.totals || {};
   const floor = floorUsd(cfg.minMcapUsd || 0), mins = cfg.cycleMinutes || 10, secs = cfg.pulseSeconds || 10, topN = cfg.maxCoins || 10, perBeat = Math.min(cfg.coinsPerBeat || topN, topN), all = perBeat >= topN;
   const range = (a, b) => (a === b ? String(a) : a + '–' + b), pr = (n) => +Number(n).toFixed(1);
-  const buyR = range(pr(cfg.buyPctMin ?? 2), pr(cfg.buyPctMax ?? 6)), backR = range(cfg.sellBackMin ?? 40, cfg.sellBackMax ?? 80), afterR = range(cfg.sellAfterMin ?? 1, cfg.sellAfterMax ?? 4);
+  const buyR = range(pr(cfg.buyPctMin ?? 30), pr(cfg.buyPctMax ?? 40)), backR = range(cfg.sellBackMin ?? 40, cfg.sellBackMax ?? 80), afterR = range(cfg.sellAfterMin ?? 1, cfg.sellAfterMax ?? 4);
   const which = 'the ' + topN + ' biggest Heartbeat coins' + (cfg.minMcapUsd > 0 ? ' worth ' + floor + ' or more' : '');
   const coins = d.coins || [], trades = d.trades || [], fee = '$' + (d.feeSymbol || 'BEAT');
   const on = coins.filter((c) => c.status === 'ok').sort((a, b) => b.marketCap - a.marketCap);
