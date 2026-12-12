@@ -24,11 +24,11 @@ Every `PULSE_SECONDS` (default 10), one beat:
 1. Sells back anything that is due, one sell per coin, all at the same time. The rest stays in the wallet.
 2. Buys `COINS_PER_BEAT` (default 10) of the `MAX_COINS` (default 10) biggest Heartbeat coins, all at
    the same time. With both at 10 that is every coin on every beat; a lower `COINS_PER_BEAT` picks that
-   many at random. The beat uses a random `BUY_PCT_MIN`-`BUY_PCT_MAX` % (default 30-40%) of the SOL above
-   `RESERVE_SOL`, split equally. No buy is over `MAX_BUY_SOL` (default 0.5) or under 0.005 SOL: when the
-   share is too small for every coin, fewer coins are bought that beat. Each buy's sell-back is a random
+   many at random. Each coin gets `COIN_PCT` % (default 3.5%, set with the Buy size slider in the admin
+   panel) of the SOL above `RESERVE_SOL`, randomly 15% more or less each beat. No buy is over
+   `MAX_BUY_SOL` (default 0.5) or under 0.002 SOL. Each buy's sell-back is a random
    `SELL_BACK_MIN`-`SELL_BACK_MAX` % (default 40-80%), due a random `SELL_AFTER_MIN`-`SELL_AFTER_MAX`
-   beats later (default 1-4).
+   beats later (default 1-2, so within 25 seconds).
 
 A trade that was sent but could not be confirmed is never sent a second time.
 

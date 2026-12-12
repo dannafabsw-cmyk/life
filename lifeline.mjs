@@ -135,14 +135,14 @@ const ENV_SETTINGS = cleanSettings({
   paused: !bool('TRADING', false),   // trading starts off; it is switched on in the admin panel and stays on after restarts
   maxCoins: env('MAX_COINS', '10'), coinsPerBeat: env('COINS_PER_BEAT', '10'), minMcapUsd: env('MIN_MCAP_USD', '0'), cycleMinutes: env('CYCLE_MINUTES', '10'),
   pulseSeconds: env('PULSE_SECONDS', '10'),
-  buyPctMin: env('BUY_PCT_MIN', '30'), buyPctMax: env('BUY_PCT_MAX', '40'), maxBuySol: env('MAX_BUY_SOL', '0.5'),
+  coinPct: env('COIN_PCT', '3.5'), maxBuySol: env('MAX_BUY_SOL', '0.5'),
   sellBackMin: env('SELL_BACK_MIN', '40'), sellBackMax: env('SELL_BACK_MAX', '80'),
-  sellAfterMin: env('SELL_AFTER_MIN', '1'), sellAfterMax: env('SELL_AFTER_MAX', '4'),
+  sellAfterMin: env('SELL_AFTER_MIN', '1'), sellAfterMax: env('SELL_AFTER_MAX', '2'),   // 1-2 beats: every sell-back lands within 25s of its buy
   reserveSol: env('RESERVE_SOL', '0.05'), slippagePct: env('SLIPPAGE_PCT', '15'),
   claimFees: bool('CLAIM_FEES', true), lifelineMint: env('LIFELINE_MINT'), xUrl: env('X_URL'),
 }, { strict: true, source: 'environment variable' }).values;
-// The panel sets only these. How it trades is automatic: the defaults above (environment variables can still tune them).
-const PANEL_KEYS = ['paused', 'lifelineMint', 'xUrl'];
+// The panel sets only these: the trading switch, the buy size per coin, and the links. The rest is automatic: the defaults above (environment variables can still tune them).
+const PANEL_KEYS = ['paused', 'coinPct', 'lifelineMint', 'xUrl'];
 const panelOnly = (o) => Object.fromEntries(Object.entries(o || {}).filter(([k]) => PANEL_KEYS.includes(k)));
 state.settings = panelOnly(state.settings);   // older saved trading settings are dropped, so the automatic ones apply
 const cfg = { ...ENV_SETTINGS, ...cleanSettings(state.settings).values };
@@ -368,11 +368,12 @@ async function beat() {
   for (const p of due) byMint.set(p.mint, [...(byMint.get(p.mint) || []), p]);
   await Promise.all([...byMint.values()].map((group) => sellBack(group, now)));
 
-  // 2. buy: a random share of the wallet, split equally across the coins, all at the same time
+  // 2. buy: each coin gets the panel's % of the wallet (randomly 15% more or less each beat), all at the same time
   const list = eligible(state.market, rules());
   if (!list.length) return;
   const freeSol = (await solBalance()) - cfg.reserveSol;
-  const { count, sol } = splitBudget({ freeSol, pctMin: cfg.buyPctMin, pctMax: cfg.buyPctMax, coins: Math.min(cfg.coinsPerBeat, list.length), maxSol: cfg.maxBuySol, minSol: MIN_BUY_SOL, costSol: TX_COST_SOL });
+  const n = Math.min(cfg.coinsPerBeat, list.length);
+  const { count, sol } = splitBudget({ freeSol, pctMin: cfg.coinPct * n * 0.85, pctMax: cfg.coinPct * n * 1.15, coins: n, maxSol: cfg.maxBuySol, minSol: MIN_BUY_SOL, costSol: TX_COST_SOL });
   if (!count) {
     if (now - lowLogged > 10 * 60000) { log(`  waiting for fees: ${Math.max(0, freeSol).toFixed(4)} SOL free, a buy needs ${(MIN_BUY_SOL + TX_COST_SOL).toFixed(3)}`); lowLogged = now; }
     return;
@@ -402,7 +403,7 @@ function publicData() {
     feeSymbol: (feeToken() || {}).symbol || 'BEAT',
     config: {
       maxCoins: cfg.maxCoins, coinsPerBeat: cfg.coinsPerBeat, minMcapUsd: cfg.minMcapUsd, cycleMinutes: cfg.cycleMinutes, pulseSeconds: cfg.pulseSeconds, holdMs: HOLD_MS,
-      buyPctMin: cfg.buyPctMin, buyPctMax: cfg.buyPctMax, sellBackMin: cfg.sellBackMin, sellBackMax: cfg.sellBackMax,
+      coinPct: cfg.coinPct, sellBackMin: cfg.sellBackMin, sellBackMax: cfg.sellBackMax,
       sellAfterMin: cfg.sellAfterMin, sellAfterMax: cfg.sellAfterMax,
       lifelineMint: cfg.lifelineMint, xUrl: cfg.xUrl, wallet: wallet ? wallet.publicKey.toBase58() : '',
     },
@@ -578,7 +579,7 @@ http.createServer((req, res) => {
 
 // ---------- main loop ----------
 // One loop, so a fee claim and a trade never run at the same moment.
-log(`Lifeline starting. trading=${off() ? (cfg.paused ? 'OFF' : 'OFF (no PRIVATE_KEY or RPC_URL)') : 'ON'}, top ${cfg.maxCoins} coins${cfg.minMcapUsd ? ` over $${cfg.minMcapUsd}` : ''}, ${cfg.coinsPerBeat} bought per beat, beat=${cfg.pulseSeconds}s, each beat uses ${cfg.buyPctMin}-${cfg.buyPctMax}% of the wallet (max ${cfg.maxBuySol} SOL per buy), sell back ${cfg.sellBackMin}-${cfg.sellBackMax}% after ${cfg.sellAfterMin}-${cfg.sellAfterMax} beats` +
+log(`Lifeline starting. trading=${off() ? (cfg.paused ? 'OFF' : 'OFF (no PRIVATE_KEY or RPC_URL)') : 'ON'}, top ${cfg.maxCoins} coins${cfg.minMcapUsd ? ` over $${cfg.minMcapUsd}` : ''}, ${cfg.coinsPerBeat} bought per beat, beat=${cfg.pulseSeconds}s, each coin gets ~${cfg.coinPct}% of the wallet per beat (max ${cfg.maxBuySol} SOL per buy), sell back ${cfg.sellBackMin}-${cfg.sellBackMax}% after ${cfg.sellAfterMin}-${cfg.sellAfterMax} beats` +
   (wallet ? ` wallet=${wallet.publicKey.toBase58()}` : ''));
 const MARKET_MS = 60000;   // the coin list and market caps refresh every minute
 let nextMarketAt = 0;

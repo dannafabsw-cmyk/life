@@ -93,10 +93,11 @@ console.log('all plan tests passed');
 // ---------- admin settings ----------
 {
   const { cleanSettings } = await import('./settings.mjs');
-  let r = cleanSettings({ pulseSeconds: '30', buyPctMin: 2, sellBackMax: '80', pulseBuySol: 0.02, dryRun: 'false', paused: 'true', junk: 1, PRIVATE_KEY: 'x' });
-  assert.deepEqual(r, { values: { paused: true, pulseSeconds: 30, buyPctMin: 2, sellBackMax: 80 }, errors: [] }, 'known settings only (old ones ignored), strings turned into numbers');
+  let r = cleanSettings({ pulseSeconds: '30', coinPct: 2, sellBackMax: '80', pulseBuySol: 0.02, dryRun: 'false', paused: 'true', junk: 1, PRIVATE_KEY: 'x' });
+  assert.deepEqual(r, { values: { paused: true, pulseSeconds: 30, coinPct: 2, sellBackMax: 80 }, errors: [] }, 'known settings only (old ones ignored), strings turned into numbers');
   assert.equal(cleanSettings({ pulseSeconds: 1 }).errors.length, 1, 'a beat faster than 5s is refused');
-  assert.equal(cleanSettings({ buyPctMax: 80 }).errors.length, 1, 'a buy over 50% of the wallet is refused');
+  assert.equal(cleanSettings({ coinPct: 12 }).errors.length, 1, 'over 10% of the wallet per coin is refused');
+  assert.equal(cleanSettings({ coinPct: 0.2 }).errors.length, 1, 'under 0.5% per coin is refused');
   assert.equal(cleanSettings({ sellBackMax: 101 }).errors.length, 1);
   assert.equal(cleanSettings({ sellAfterMax: 2.5 }).errors.length, 1, 'whole beats only');
   assert.equal(cleanSettings({ maxBuySol: '' }).errors.length, 1, 'an empty number is refused, not read as 0');
@@ -141,8 +142,8 @@ console.log('all plan tests passed');
   assert.equal(new Set(pickCoins(ten, 10).map((c) => c.mint)).size, 10, 'all ten, no repeats');
   assert.equal(new Set(pickCoins(ten, 4).map((c) => c.mint)).size, 4, 'four different coins');
   assert.equal(pickCoins(ten, 25).length, 10); assert.equal(pickCoins([], 3).length, 0);
-  assert.deepEqual(checkRanges({ buyPctMin: 2, buyPctMax: 6, sellBackMin: 40, sellBackMax: 80, sellAfterMin: 1, sellAfterMax: 4 }), []);
-  assert.equal(checkRanges({ buyPctMin: 7, buyPctMax: 6, sellBackMin: 40, sellBackMax: 80, sellAfterMin: 1, sellAfterMax: 4 }).length, 1);
+  assert.deepEqual(checkRanges({ sellBackMin: 40, sellBackMax: 80, sellAfterMin: 1, sellAfterMax: 4 }), []);
+  assert.equal(checkRanges({ sellBackMin: 90, sellBackMax: 80, sellAfterMin: 1, sellAfterMax: 4 }).length, 1);
   console.log('all top-coin and sizing tests passed');
 }
 

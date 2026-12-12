@@ -5,8 +5,7 @@ export const RULES = {
   paused: { type: 'bool', label: 'Trading off' },
   claimFees: { type: 'bool', label: 'Claim creator fees' },
   pulseSeconds: { type: 'number', min: 5, max: 3600, int: true, label: 'Seconds between beats' },
-  buyPctMin: { type: 'number', min: 0.1, max: 50, label: 'Smallest beat, % of the wallet' },
-  buyPctMax: { type: 'number', min: 0.1, max: 50, label: 'Biggest beat, % of the wallet' },
+  coinPct: { type: 'number', min: 0.5, max: 10, label: 'Each coin, % of the wallet' },
   maxBuySol: { type: 'number', min: 0.005, max: 10, label: 'Largest single buy in SOL' },
   sellBackMin: { type: 'number', min: 0, max: 100, label: 'Smallest sell-back %' },
   sellBackMax: { type: 'number', min: 0, max: 100, label: 'Biggest sell-back %' },
@@ -56,7 +55,7 @@ export function cleanSettings(input, { strict = false, source = 'setting' } = {}
 // Each range's low end must not be above its high end. `merged` is the settings as they would be after saving.
 export function checkRanges(merged) {
   const errors = [];
-  for (const [lo, hi, what] of [['buyPctMin', 'buyPctMax', 'beat size'], ['sellBackMin', 'sellBackMax', 'sell-back %'], ['sellAfterMin', 'sellAfterMax', 'sell-back timing']]) {
+  for (const [lo, hi, what] of [['sellBackMin', 'sellBackMax', 'sell-back %'], ['sellAfterMin', 'sellAfterMax', 'sell-back timing']]) {
     if (merged[lo] > merged[hi]) errors.push(`The smallest ${what} can't be more than the biggest.`);
   }
   return errors;
