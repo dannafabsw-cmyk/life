@@ -35,6 +35,11 @@ const list = (k) => env(k).split(',').map((s) => s.trim()).filter(Boolean);
 // Secrets and plumbing: only ever set as environment variables, never from the admin panel.
 const RPC_URL = env('RPC_URL');
 const ADMIN_PASSWORD = env('ADMIN_PASSWORD');
+// The domain the admin panel lives on, for example lifeline-production.up.railway.app.
+// When set, the panel opens at the root of that domain only, and /admin answers "Not found" everywhere else.
+// Empty = the panel is at /admin on every domain.
+const ADMIN_HOST = env('ADMIN_HOST').toLowerCase().replace(/^https?:\/\//, '').replace(/\/.*$/, '');
+const SITE_URL = env('SITE_URL');   // the public site, for the panel's "View site" button, e.g. https://lfelne.fun
 const HEARTBEAT_API = env('HEARTBEAT_API', 'https://hrtbt.fun/api/coins');
 const EXCLUDE_EXTRA = list('EXCLUDE_MINTS');
 const FEE_TOKEN_MINT = env('FEE_TOKEN_MINT');   // the token $LIFELINE's creator fees are paid in. Empty = Heartbeat's own coin ($BEAT), read from its list
@@ -351,7 +356,7 @@ async function adminState() {
     try { balCache = { at: Date.now(), sol: await solBalance() }; } catch { balCache = { at: Date.now(), sol: null }; }
   }
   return {
-    settings: cfg, rules: RULES,
+    settings: cfg, rules: RULES, siteUrl: SITE_URL || (ADMIN_HOST ? '' : '/'),
     hasKey: Boolean(wallet), hasRpc: Boolean(conn), canGoLive: canGoLive(),
     wallet: wallet ? wallet.publicKey.toBase58() : '', balanceSol: balCache.sol,
     totals: state.totals, nextBeatAt: state.nextBeatAt, nextCycleAt: state.nextCycleAt,
@@ -440,18 +445,29 @@ const SITE_FILES = {
   '/mark-white.svg': ['mark-white.svg', 'image/svg+xml'],
   '/mark-black.svg': ['mark-black.svg', 'image/svg+xml'],
 };
+const hostOf = (req) => String(req.headers.host || '').toLowerCase().replace(/:\d+$/, '');
+const ADMIN_PAGE = ['admin.html', 'text/html; charset=utf-8'];
+const notFound = (res) => { res.writeHead(404); res.end('Not found'); };
 http.createServer((req, res) => {
   const url = (req.url || '/').split('?')[0].replace(/(.)\/+$/, '$1');
+  const onAdminHost = ADMIN_HOST && hostOf(req) === ADMIN_HOST;
   if (url === '/data.json') return send(res, 200, publicData());
-  if (url.startsWith('/admin/api/')) return admin(req, res, url).catch((e) => { log(`admin error: ${e.message}`); send(res, 500, { error: 'Something went wrong.' }); });
-  const hit = SITE_FILES[url];
+  if (url.startsWith('/admin/api/')) {
+    if (ADMIN_HOST && !onAdminHost) return notFound(res);           // the panel's API only answers on its own domain
+    return admin(req, res, url).catch((e) => { log(`admin error: ${e.message}`); send(res, 500, { error: 'Something went wrong.' }); });
+  }
+  let hit = SITE_FILES[url];
+  if (ADMIN_HOST) {
+    if (onAdminHost) hit = /\.(svg|png)$/.test(url) ? hit : ADMIN_PAGE;   // every page on the admin domain is the panel
+    else if (url === '/admin') return notFound(res);
+  }
   if (!hit) { res.writeHead(404); return res.end('Not found'); }
   fs.readFile(path.join(ROOT, 'site', hit[0]), (err, buf) => {
     if (err) { res.writeHead(404); return res.end('Not found'); }
-    res.writeHead(200, { 'Content-Type': hit[1], ...(url === '/admin' ? { 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex', 'X-Frame-Options': 'DENY' } : {}) });
+    res.writeHead(200, { 'Content-Type': hit[1], ...(hit[0] === 'admin.html' ? { 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex', 'X-Frame-Options': 'DENY' } : {}) });
     res.end(buf);
   });
-}).listen(PORT, () => log(`site on http://localhost:${PORT}${ADMIN_PASSWORD ? ', admin panel on /admin' : ' (admin panel off: no ADMIN_PASSWORD)'}`));
+}).listen(PORT, () => log(`site on http://localhost:${PORT}${!ADMIN_PASSWORD ? ' (admin panel off: no ADMIN_PASSWORD)' : ADMIN_HOST ? `, admin panel only on ${ADMIN_HOST}` : ', admin panel on /admin'}`));
 
 // ---------- main loop ----------
 // One loop, so a fee claim and a trade never run at the same moment.

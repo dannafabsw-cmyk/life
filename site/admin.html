@@ -65,7 +65,7 @@ pre{margin:12px 0 0;padding:14px;background:#0A0A0B;color:#D9DCE1;border-radius:
 
 <!-- sign in -->
 <div class="wrap login" id="login" hidden>
-  <a class="brand" href="/"><img src="/mark-black.svg" alt="">Lifeline <em>admin</em></a>
+  <span class="brand"><img src="/mark-black.svg" alt="">Lifeline <em>admin</em></span>
   <form id="loginForm" autocomplete="off">
     <label class="label" for="pw">Admin password</label>
     <input type="password" id="pw" autocomplete="current-password" required>
@@ -76,15 +76,15 @@ pre{margin:12px 0 0;padding:14px;background:#0A0A0B;color:#D9DCE1;border-radius:
 
 <!-- panel off -->
 <div class="wrap login" id="off" hidden>
-  <a class="brand" href="/"><img src="/mark-black.svg" alt="">Lifeline <em>admin</em></a>
+  <span class="brand"><img src="/mark-black.svg" alt="">Lifeline <em>admin</em></span>
   <p style="margin-top:26px">The admin panel is off. Add a variable called <b class="mono">ADMIN_PASSWORD</b> on the server (in Railway: the service's Variables tab) with a long password, then open this page again.</p>
 </div>
 
 <!-- panel -->
 <div id="panel" hidden>
   <header class="wrap bar">
-    <a class="brand" href="/"><img src="/mark-black.svg" alt="">Lifeline <em>admin</em></a>
-    <div class="rt"><a class="btn" href="/" target="_blank" rel="noopener">View site</a><button class="btn" id="logout" type="button">Sign out</button></div>
+    <span class="brand"><img src="/mark-black.svg" alt="">Lifeline <em>admin</em></span>
+    <div class="rt"><a class="btn" id="viewSite" href="/" target="_blank" rel="noopener" hidden>View site</a><button class="btn" id="logout" type="button">Sign out</button></div>
   </header>
   <main class="wrap">
     <section class="mode">
@@ -177,6 +177,7 @@ const sol = (n) => n == null ? '–' : Number(n).toFixed(3) + ' SOL';
 
 function paint(s, fillForm) {
   S = s; const c = s.settings, live = !c.dryRun;
+  $('viewSite').hidden = !s.siteUrl; if (s.siteUrl) $('viewSite').href = s.siteUrl;
   $('mDot').className = 'dot' + (c.paused ? ' paused' : live ? ' live' : '');
   $('mTitle').textContent = c.paused ? (live ? 'Paused (live)' : 'Paused (test mode)') : live ? 'Live' : 'Test mode';
   $('mText').textContent = c.paused ? 'Nothing is being bought or sold. Sell-backs that are waiting stay waiting until you resume.'
