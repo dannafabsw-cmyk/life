@@ -243,6 +243,9 @@ function publicData() {
 const SITE_FILES = {
   '/': ['index.html', 'text/html; charset=utf-8'],
   '/index.html': ['index.html', 'text/html; charset=utf-8'],
+  '/how': ['index.html', 'text/html; charset=utf-8'],
+  '/coins': ['index.html', 'text/html; charset=utf-8'],
+  '/buys': ['index.html', 'text/html; charset=utf-8'],
   '/logo.svg': ['logo.svg', 'image/svg+xml'],
   '/logo.png': ['logo.png', 'image/png'],
   '/mark-white.svg': ['mark-white.svg', 'image/svg+xml'],
