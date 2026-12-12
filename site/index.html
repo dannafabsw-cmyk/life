@@ -3,22 +3,23 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0A0A0B">
 <title>Lifeline</title>
 <meta name="description" content="Lifeline keeps Heartbeat coins trading. $LIFELINE is paired with $BEAT, and its creator fees buy the next Heartbeat coin on every beat, sell part back and keep the rest.">
-<meta name="claude:search" content="Lifeline is the website for the $LIFELINE coin on Solana. Its creator fees keep coins launched on Heartbeat trading. The home page is a live instrument: big totals, a countdown to the next beat, a moving pulse monitor made of bars, the coins in rotation and a live feed of buys and sells. Separate pages for how it works, coins and every trade. Light grey and black, like a medical monitor.">
-<link rel="icon" href="/mark-black.svg">
+<meta name="claude:search" content="Lifeline is the website for the $LIFELINE coin on Solana, paired with Heartbeat's $BEAT. Its creator fees keep the biggest Heartbeat coins trading. Dark, like a monitor at night: big live totals, a countdown to the next beat, a chart of the volume Lifeline provides with buys above and sells below, the coins in rotation and a live trade feed. Separate pages for how it works, coins (each with a small chart of Lifeline's trades) and every trade.">
+<link rel="icon" href="/logo.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
-/* Lifeline is an instrument, not a brochure: one flat off-white field, black type, hairlines instead of boxes,
-   numbers in mono with the decimals dimmed. Green and red only ever mean buy and sell. Red dot = live. */
+/* Lifeline is an instrument, not a brochure: one near-black field, white type, hairlines instead of boxes,
+   numbers in mono with the decimals dimmed. Teal and red only ever mean buy and sell. The red dot means live. */
 :root{
-  --bg:#F3F4F6; --ink:#0A0A0B; --ink2:#3D4148; --mute:#7C818A; --faint:#B4B8BF; --line:#DFE1E5; --line2:#E9EBEE;
-  --buy:#0E9867; --sell:#D4573B; --live:#E5484D;
+  --bg:#0A0A0B; --ink:#F2F3F4; --ink2:#B4B8C0; --mute:#7C818A; --dim:#666B74; --line:#1F2126; --line2:#16181C; --raise:#131417;
+  --buy:#12A594; --sell:#EF5A3C; --live:#FF4D4F;
   --sans:"Geist",system-ui,-apple-system,"Segoe UI",sans-serif; --mono:"Geist Mono",ui-monospace,"SF Mono",Menlo,monospace;
   --pad:clamp(16px,2.8vw,38px); --head:60px;
-  color-scheme:light;
+  color-scheme:dark;
 }
 *{box-sizing:border-box} html,body{margin:0;height:100%} [hidden]{display:none!important}
 body{background:var(--bg);color:var(--ink);font:15px/1.5 var(--sans);-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;
@@ -30,17 +31,21 @@ a{color:inherit;text-decoration:none}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 
 /* top bar */
-.top{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 90%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.top{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
 .bar{display:flex;align-items:center;gap:32px;height:var(--head)}
 .brand{display:flex;align-items:center;gap:9px;font-weight:600;font-size:17px;letter-spacing:-.02em}
-.brand img{width:26px;height:26px;display:block}
+.mark{width:26px;height:26px;display:block;color:var(--ink)}
+/* the logo is alive: a pulse runs along its bars, and a new trade flashes it */
+.mark.alive rect{transform-box:fill-box;transform-origin:center;animation:lb 2.4s ease-in-out infinite;animation-delay:calc(var(--i) * .11s)}
+@keyframes lb{0%,34%,100%{opacity:.55;transform:scaleY(1)}12%{opacity:1;transform:scaleY(1.22)}}
+.mark.kick rect{fill:var(--live)}
 .nav{display:flex;gap:24px} .nav a{color:var(--mute);font-size:14.5px;transition:color .12s;white-space:nowrap} .nav a:hover{color:var(--ink)}
 .nav a[aria-current="page"]{color:var(--ink);font-weight:500}
 .acts{margin-left:auto;display:flex;align-items:center;gap:8px}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:36px;padding:0 14px;border-radius:999px;font:500 14px var(--sans);
-  border:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer;white-space:nowrap;transition:border-color .12s,background .12s}
-.btn:hover{border-color:#B9BDC4} .btn.solid{background:var(--ink);color:#fff;border-color:var(--ink)} .btn.solid:hover{background:#2A2C30}
-.btn[aria-disabled="true"]{pointer-events:none;opacity:.5}
+  border:1px solid #2A2D33;background:transparent;color:var(--ink);cursor:pointer;white-space:nowrap;transition:border-color .12s,background .12s}
+.btn:hover{border-color:#4A4E57} .btn.solid{background:var(--ink);color:#0A0A0B;border-color:var(--ink)} .btn.solid:hover{background:#D3D6DB;border-color:#D3D6DB}
+.btn[aria-disabled="true"]{pointer-events:none;opacity:.45}
 .ca{font-family:var(--mono);font-size:12.5px;border-radius:8px} .ca b{font-weight:500} .ca span{color:var(--mute)}
 @media (max-width:760px){.nav{gap:16px}.nav a{font-size:14px}.bar{gap:18px}.acts .hide-s{display:none}}
 @media (max-width:480px){.brand span{display:none}.nav{gap:12px}.nav a{font-size:13px}.bar{gap:12px}.btn.solid{padding:0 12px}}
@@ -49,89 +54,91 @@ a{color:inherit;text-decoration:none}
 main{flex:1;display:flex;flex-direction:column}
 [data-page]{display:none} [data-page].on{display:block}
 .pt{font-size:clamp(34px,4.4vw,54px);line-height:1.05;letter-spacing:-.035em;font-weight:500;margin:0;text-wrap:balance}
-.ps{margin:10px 0 0;color:var(--mute);max-width:60ch}
+.ps{margin:10px 0 0;color:var(--mute);max-width:62ch}
 .page{padding-top:clamp(20px,3vw,34px);padding-bottom:64px}
 .label{font-size:13px;color:var(--mute)}
 
 /* big numbers: mono, decimals dimmed, small unit */
 .num{display:block;font:500 clamp(30px,4vw,54px)/1.02 var(--mono);letter-spacing:-.045em;font-variant-numeric:tabular-nums;white-space:nowrap}
-.num i{font-style:normal;color:var(--faint)} .num small{font-size:.32em;letter-spacing:0;color:var(--mute);margin-left:.5em;font-weight:400}
+.num i{font-style:normal;color:var(--dim)} .num small{font-size:.32em;letter-spacing:0;color:var(--mute);margin-left:.5em;font-weight:400}
 .sub{display:block;margin-top:8px;font:12.5px/1.4 var(--mono);color:var(--mute)}
 
 /* ---------- home ---------- */
-.home.on{display:flex;flex-direction:column;flex:1;padding-top:clamp(14px,2.2vw,26px);padding-bottom:18px;gap:clamp(22px,3.4vh,40px)}
+.home.on{display:flex;flex-direction:column;flex:1;padding-top:clamp(14px,2.2vw,26px);padding-bottom:18px;gap:clamp(20px,3vh,36px)}
 .hero{display:flex;justify-content:space-between;align-items:flex-end;gap:32px;flex-wrap:wrap}
 .pill{display:inline-flex;align-items:center;gap:8px;font:12.5px var(--mono);color:var(--mute)}
-.pill .dot{width:7px;height:7px;border-radius:50%;background:var(--faint)}
+.pill .dot{width:7px;height:7px;border-radius:50%;background:var(--dim)}
 .pill.live{color:var(--ink2)} .pill.live .dot{background:var(--live);animation:ping 1.4s infinite}
-@keyframes ping{0%{box-shadow:0 0 0 0 rgba(229,72,77,.45)}70%{box-shadow:0 0 0 7px rgba(229,72,77,0)}100%{box-shadow:0 0 0 0 rgba(229,72,77,0)}}
+@keyframes ping{0%{box-shadow:0 0 0 0 rgba(255,77,79,.5)}70%{box-shadow:0 0 0 7px rgba(255,77,79,0)}100%{box-shadow:0 0 0 0 rgba(255,77,79,0)}}
 .hero h1{font-size:clamp(36px,5vw,68px);line-height:.98;letter-spacing:-.045em;font-weight:600;margin:14px 0 20px;max-width:13ch;text-wrap:balance}
 .cta{display:flex;gap:8px;flex-wrap:wrap} .cta .btn{height:42px;padding:0 18px;font-size:14.5px}
 .preview{margin:14px 0 0;font-size:12.5px;color:var(--mute);max-width:56ch}
 .beat{min-width:230px} .beat .num{font-size:clamp(40px,5vw,64px)}
-.segs{display:flex;gap:5px;margin-top:12px} .segs i{flex:1;height:3px;border-radius:2px;background:var(--line)} .segs i.on{background:var(--ink)}
+.segs{display:flex;gap:5px;margin-top:12px} .segs i{flex:1;height:3px;border-radius:2px;background:#2A2D33} .segs i.on{background:var(--ink)}
 
 .stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:24px 32px}
 @media (max-width:1040px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
 
-.board{flex:1;display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:clamp(24px,3.5vw,56px);min-height:260px}
-.monitor{display:flex;flex-direction:column;min-width:0;border-top:1px solid var(--line)}
-.scope{position:relative;flex:1;min-height:200px} .scope canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
-.rot{display:flex;align-items:center;gap:8px 18px;flex-wrap:wrap;padding-top:12px;border-top:1px solid var(--line);font:12.5px var(--mono);color:var(--mute);min-height:38px}
-.rot a{display:inline-flex;align-items:center;gap:7px;color:var(--ink2)} .rot a::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--faint)}
-.rot a.next{color:var(--ink);font-weight:500} .rot a.next::before{background:var(--live)}
+.board{flex:1;display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:clamp(24px,3.5vw,56px);min-height:300px}
+.chartbox{display:flex;flex-direction:column;min-width:0;border-top:1px solid var(--line)}
+.charthead{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0 2px;flex-wrap:wrap}
+.chips{display:flex;gap:2px}
+.chip{height:26px;padding:0 9px;border-radius:6px;border:0;background:transparent;font:12.5px var(--mono);color:var(--mute);cursor:pointer}
+.chip:hover{color:var(--ink)} .chip[aria-pressed="true"]{background:var(--line);color:var(--ink)}
+.scope{position:relative;flex:1;min-height:220px} .scope canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.idle{position:absolute;left:0;bottom:30px;font:12.5px var(--mono);color:var(--mute);pointer-events:none}
+.tip{position:absolute;top:8px;z-index:2;pointer-events:none;background:var(--raise);border:1px solid #2A2D33;border-radius:8px;padding:8px 10px;font:12px/1.6 var(--mono);white-space:nowrap;color:var(--ink2)}
+.tip b{font-weight:500;color:var(--ink)} .tip .k{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:6px}
+.legend{display:flex;align-items:center;gap:6px 18px;flex-wrap:wrap;padding-top:10px;border-top:1px solid var(--line);font:12.5px var(--mono);color:var(--mute);min-height:38px}
+.legend .lg{display:inline-flex;align-items:center;gap:7px;color:var(--ink2)}
+.legend .ln{width:14px;height:2px;background:var(--ink);display:inline-block}
+.legend .sep{flex:1}
+.legend a{display:inline-flex;align-items:center;gap:7px;color:var(--ink2)} .legend a::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--dim)}
+.legend a:hover{color:var(--ink)} .legend a.next{color:var(--ink);font-weight:500} .legend a.next::before{background:var(--live)}
 .feed{display:flex;flex-direction:column;min-width:0;border-top:1px solid var(--line)}
 .feedhead{display:flex;justify-content:space-between;align-items:baseline;padding:12px 0 6px}
-.feedhead a{font-size:13px;color:var(--mute);border-bottom:1px solid var(--line)} .feedhead a:hover{color:var(--ink);border-color:var(--ink)}
-.rows{flex:1;overflow:hidden;font:12.5px/1 var(--mono);font-variant-numeric:tabular-nums}
+.feedhead a{font-size:13px;color:var(--mute);border-bottom:1px solid #2A2D33} .feedhead a:hover{color:var(--ink);border-color:var(--ink)}
+.rowsbox{position:relative;flex:1;min-height:0} /* the feed fills the space next to the chart and never makes the page taller */
+.rows{position:absolute;inset:0;overflow:hidden;font:12.5px/1 var(--mono);font-variant-numeric:tabular-nums}
 .r{display:grid;grid-template-columns:66px 62px minmax(0,1fr) auto;gap:10px;align-items:center;height:28px;color:var(--ink2)}
-.r .t{color:var(--mute)} .r .c{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.r:hover{color:var(--ink)} .r .t{color:var(--mute)} .r .c{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .r .s{display:inline-flex;align-items:center;gap:6px;font-weight:500;color:var(--ink)}
 .tri{width:0;height:0;border-left:4px solid transparent;border-right:4px solid transparent;display:inline-block}
 .tri.b{border-bottom:7px solid var(--buy)} .tri.s{border-top:7px solid var(--sell)}
-.sq{width:7px;height:7px;background:var(--ink);display:inline-block}
+.sq{width:7px;height:7px;background:var(--ink2);display:inline-block}
 .pos{color:var(--buy)} .neg{color:var(--sell)}
 .none{color:var(--mute);font:14px/1.5 var(--sans);padding:18px 0}
-@media (max-width:980px){.board{grid-template-columns:1fr}.scope{min-height:150px}.rows{max-height:280px}.beat{min-width:0}}
+@media (max-width:980px){.board{grid-template-columns:1fr}.scope{min-height:200px}.rowsbox{flex:none;height:284px}.beat{min-width:0}}
 
 /* ---------- how it works ---------- */
 .steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:36px 32px;list-style:none;margin:44px 0 0;padding:0}
 .step{border-top:1px solid var(--ink);padding-top:16px;min-width:0}
 .step .n{font:12.5px var(--mono);color:var(--mute)}
-.step svg{width:44px;height:30px;display:block;margin:18px 0 16px}
-.step h3{margin:0 0 6px;font-size:18px;font-weight:600;letter-spacing:-.015em} .step p{margin:0;color:var(--ink2);max-width:34ch}
+.step svg{width:44px;height:30px;display:block;margin:18px 0 16px;fill:var(--ink)}
+.step h3{margin:0 0 6px;font-size:18px;font-weight:600;letter-spacing:-.015em} .step p{margin:0;color:var(--ink2);max-width:36ch}
 .spec{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:24px 32px;margin-top:64px;padding-top:22px;border-top:1px solid var(--line)}
 .spec .num{font-size:clamp(24px,2.8vw,36px)} .spec .num small{font-size:.42em}
 @media (max-width:980px){.steps,.spec{grid-template-columns:repeat(2,minmax(0,1fr))}} @media (max-width:520px){.steps{grid-template-columns:1fr}}
 
 /* ---------- coins ---------- */
-.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:28px 40px;margin-top:36px}
-.coin{display:block;border-top:1px solid var(--ink);padding-top:14px;min-width:0}
-.coin:hover .nm{text-decoration:underline;text-underline-offset:3px}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:34px 40px;margin-top:36px}
+.coin{display:block;border-top:1px solid #3A3D45;padding-top:14px;min-width:0;transition:border-color .12s}
+.coin:hover{border-top-color:var(--ink)} .coin:hover .nm{text-decoration:underline;text-underline-offset:3px}
 .chead{display:flex;align-items:center;gap:10px;min-width:0}
-.av{width:28px;height:28px;border-radius:50%;flex:none;background:var(--line2);display:grid;place-items:center;font:600 10.5px var(--sans);color:var(--ink2);overflow:hidden}
+.av{width:28px;height:28px;border-radius:50%;flex:none;background:#1B1D22;display:grid;place-items:center;font:600 10.5px var(--sans);color:var(--ink2);overflow:hidden}
 .av img{width:100%;height:100%;object-fit:cover;display:block}
 .nm{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis} .sym{font:12.5px var(--mono);color:var(--mute);white-space:nowrap}
 .mc{margin-left:auto;font:500 20px/1 var(--mono);letter-spacing:-.03em}
-.split{display:flex;gap:2px;height:4px;margin:16px 0 10px;border-radius:2px;overflow:hidden;background:var(--line)}
-.split i{display:block;height:100%} .split .b{background:var(--buy)} .split .s{background:var(--sell)}
+.spark{display:block;width:100%;height:64px;margin:14px 0 10px}
 .cmeta{display:flex;gap:6px 18px;flex-wrap:wrap;font:12.5px var(--mono);color:var(--mute)} .cmeta b{font-weight:500;color:var(--ink)}
-.queue{margin-top:64px;padding-top:22px;border-top:1px solid var(--line)}
-.queue h2{font-size:18px;font-weight:600;letter-spacing:-.015em;margin:0} .queue>p{margin:4px 0 18px;color:var(--mute)}
-.qlist{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:4px 40px}
-.q{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 10px;align-items:center;padding:10px 0}
-.q strong{font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis} .q .mono{font-size:12.5px;color:var(--mute)}
-.track{grid-column:1/-1;height:3px;border-radius:2px;background:var(--line);overflow:hidden} .track i{display:block;height:100%;background:var(--ink)}
 
 /* ---------- trades ---------- */
 .tools{display:flex;align-items:center;gap:4px;margin:30px 0 8px}
-.chip{height:28px;padding:0 10px;border-radius:6px;border:0;background:transparent;font:12.5px var(--mono);color:var(--mute);cursor:pointer}
-.chip:hover{color:var(--ink)} .chip[aria-pressed="true"]{background:var(--line);color:var(--ink)}
 .tscroll{overflow-x:auto}
 table{width:100%;border-collapse:collapse;min-width:640px;font-size:14px}
 th,td{padding:11px 16px 11px 0;text-align:left;white-space:nowrap;border-bottom:1px solid var(--line2)}
 th{font-weight:400;color:var(--mute);font-size:13px;border-bottom-color:var(--line)} td.rt,th.rt{text-align:right;padding-right:28px}
-td a{border-bottom:1px solid var(--line)} td a:hover{border-color:var(--ink)}
+td a{border-bottom:1px solid #2A2D33} td a:hover{border-color:var(--ink)} td a.coincell{border-bottom:0} td a.coincell:hover span{text-decoration:underline}
 .coincell{display:flex;align-items:center;gap:9px} .coincell .av{width:22px;height:22px;font-size:9px}
 .side{display:inline-flex;align-items:center;gap:7px;font-weight:500}
 td.empty{color:var(--mute);padding:40px 0;white-space:normal}
@@ -139,14 +146,14 @@ td.empty{color:var(--mute);padding:40px 0;white-space:normal}
 /* footer: always at the bottom of the window */
 footer{border-top:1px solid var(--line);margin-top:auto}
 .foot{display:flex;align-items:center;gap:8px 20px;flex-wrap:wrap;min-height:52px;padding-top:10px;padding-bottom:10px;color:var(--mute);font-size:13px}
-.foot .brand{font-size:14px;color:var(--ink)} .foot .brand img{width:20px;height:20px} .foot .rt{margin-left:auto}
+.foot .brand{font-size:14px;color:var(--ink)} .foot .mark{width:20px;height:20px} .foot .rt{margin-left:auto}
 </style>
 </head>
 <body>
 
 <header class="top">
   <div class="wrap bar">
-    <a class="brand" href="/" data-go><img src="/mark-black.svg" alt=""><span>Lifeline</span></a>
+    <a class="brand" href="/" data-go><svg class="mark alive" id="logo" viewBox="0 0 312 312" aria-hidden="true"></svg><span>Lifeline</span></a>
     <nav class="nav" aria-label="Pages"><a href="/how" data-go>How it works</a><a href="/coins" data-go>Coins</a><a href="/trades" data-go>Trades</a></nav>
     <div class="acts">
       <a class="btn hide-s" id="xLink" href="#" hidden>X</a>
@@ -177,20 +184,33 @@ footer{border-top:1px solid var(--line);margin-top:auto}
   </div>
 
   <div class="stats">
-    <div><span class="label">Volume by Lifeline</span><b class="num" id="sVol">0<i>.000</i><small>SOL</small></b><span class="sub" id="sVolSub">0 buys · 0 sells</span></div>
-    <div><span class="label">Net bought</span><b class="num" id="sNet">0<i>.000</i><small>SOL</small></b><span class="sub">kept in the Lifeline wallet</span></div>
-    <div><span class="label">Fees claimed</span><b class="num" id="sFees">0<i>.000</i><small>SOL</small></b><span class="sub" id="sFeesSub">$LIFELINE fees, paid in $BEAT</span></div>
-    <div><span class="label">Coins on Lifeline</span><b class="num" id="sCoins">0</b><span class="sub" id="sCoinsSub">of 0 Heartbeat coins</span></div>
+    <div><span class="label">Volume provided</span><b class="num" id="sVol">0<i>.000</i><small>SOL</small></b><span class="sub" id="sVolSub">everything Lifeline bought and sold</span></div>
+    <div><span class="label">Net bought</span><b class="num" id="sNet">0<i>.000</i><small>SOL</small></b><span class="sub" id="sNetSub">0 buys · 0 sells</span></div>
+    <div><span class="label">Fees put to work</span><b class="num" id="sFees">0<i>.000</i><small>SOL</small></b><span class="sub" id="sFeesSub">$LIFELINE fees, paid in $BEAT</span></div>
+    <div><span class="label">Coins on Lifeline</span><b class="num" id="sCoins">0</b><span class="sub" id="sCoinsSub">the biggest Heartbeat coins</span></div>
   </div>
 
   <div class="board">
-    <div class="monitor">
-      <div class="scope"><canvas id="ecg" aria-hidden="true"></canvas></div>
-      <div class="rot" id="rot"></div>
+    <div class="chartbox">
+      <div class="charthead">
+        <span class="label">Volume provided over time</span>
+        <div class="chips" role="group" aria-label="Time range">
+          <button class="chip" type="button" data-r="15" aria-pressed="false">15m</button>
+          <button class="chip" type="button" data-r="60" aria-pressed="true">1h</button>
+          <button class="chip" type="button" data-r="360" aria-pressed="false">6h</button>
+          <button class="chip" type="button" data-r="1440" aria-pressed="false">24h</button>
+        </div>
+      </div>
+      <div class="scope" id="scope">
+        <canvas id="chart" role="img" aria-label="Chart of the volume Lifeline has provided over time, with the SOL it bought above the line and the SOL it sold below. The Trades page lists every trade."></canvas>
+        <span class="idle" id="idle" hidden>Waiting for the first trade</span>
+        <div class="tip" id="tip" hidden></div>
+      </div>
+      <div class="legend" id="legend"></div>
     </div>
     <aside class="feed" aria-label="Latest trades">
       <div class="feedhead"><span class="label">Trades</span><a href="/trades" data-go>All trades</a></div>
-      <div class="rows" id="feedRows"></div>
+      <div class="rowsbox"><div class="rows" id="feedRows"></div></div>
     </aside>
   </div>
 </section>
@@ -198,31 +218,26 @@ footer{border-top:1px solid var(--line);margin-top:auto}
 <!-- how it works -->
 <section class="wrap page" data-page="how">
   <h1 class="pt">How it works</h1>
-  <p class="ps">Fees in, a trade on every beat, and every coin ends up with more bought than sold.</p>
+  <p class="ps" id="howLede">$LIFELINE is paired with $BEAT, Heartbeat's own coin. Trading it puts volume through $BEAT, and its fees keep the biggest Heartbeat coins trading.</p>
   <ol class="steps">
-    <li class="step"><span class="n">01</span><svg viewBox="0 0 44 30" aria-hidden="true"><rect x="2" y="12" width="6" height="6" rx="3"/><rect x="12" y="12" width="6" height="6" rx="3"/><rect x="22" y="12" width="6" height="6" rx="3"/><rect x="32" y="12" width="6" height="6" rx="3"/></svg><h3>People trade $LIFELINE</h3><p id="step1">$LIFELINE is paired with $BEAT, so buying it means buying $BEAT first. Every trade pays a small creator fee in $BEAT to the Lifeline wallet.</p></li>
-    <li class="step"><span class="n">02</span><svg viewBox="0 0 44 30" aria-hidden="true"><rect x="2" y="12" width="6" height="6" rx="3"/><rect x="12" y="8" width="6" height="14" rx="3"/><rect x="22" y="4" width="6" height="22" rx="3"/><rect x="32" y="8" width="6" height="14" rx="3"/></svg><h3>The fees become SOL</h3><p id="step2">Every 10 minutes Lifeline claims the $BEAT that came in and sells it for SOL. That SOL is the only money it ever trades with.</p></li>
-    <li class="step"><span class="n">03</span><svg viewBox="0 0 44 30" aria-hidden="true"><rect x="2" y="12" width="6" height="6" rx="3"/><rect x="12" y="12" width="6" height="10" rx="3"/><rect x="22" y="1" width="6" height="21" rx="3"/><rect x="32" y="12" width="6" height="17" rx="3"/></svg><h3>A coin gets bought every beat</h3><p id="step3">Every 30 seconds Lifeline buys the next Heartbeat coin worth $10K or more, going round them biggest first.</p></li>
-    <li class="step"><span class="n">04</span><svg viewBox="0 0 44 30" aria-hidden="true"><rect x="2" y="4" width="6" height="22" rx="3"/><rect x="12" y="8" width="6" height="14" rx="3"/><rect x="22" y="12" width="6" height="6" rx="3" opacity=".35"/><rect x="32" y="12" width="6" height="6" rx="3" opacity=".35"/></svg><h3>Part of it is sold back</h3><p id="step4">A few beats later it sells 60% of that buy back and keeps the rest, so every coin ends up with more bought than sold.</p></li>
+    <li class="step"><span class="n">01</span><svg viewBox="0 0 44 30" aria-hidden="true"><rect x="2" y="12" width="6" height="6" rx="3"/><rect x="12" y="12" width="6" height="6" rx="3"/><rect x="22" y="12" width="6" height="6" rx="3"/><rect x="32" y="12" width="6" height="6" rx="3"/></svg><h3>Paired with $BEAT</h3><p id="step1">$LIFELINE trades against $BEAT, not SOL. To buy it you buy $BEAT first, and the $BEAT behind it stays in its pool. So demand for $LIFELINE is demand for Heartbeat's own coin.</p></li>
+    <li class="step"><span class="n">02</span><svg viewBox="0 0 44 30" aria-hidden="true"><rect x="2" y="12" width="6" height="6" rx="3"/><rect x="12" y="8" width="6" height="14" rx="3"/><rect x="22" y="4" width="6" height="22" rx="3"/><rect x="32" y="8" width="6" height="14" rx="3"/></svg><h3>The fees become SOL</h3><p id="step2">Every trade pays a small creator fee in $BEAT. Every 10 minutes Lifeline claims it and sells it for SOL. That SOL is the only money it ever trades with.</p></li>
+    <li class="step"><span class="n">03</span><svg viewBox="0 0 44 30" aria-hidden="true"><rect x="2" y="12" width="6" height="6" rx="3"/><rect x="12" y="12" width="6" height="10" rx="3"/><rect x="22" y="1" width="6" height="21" rx="3"/><rect x="32" y="12" width="6" height="17" rx="3"/></svg><h3>A coin gets bought every beat</h3><p id="step3">Every 30 seconds Lifeline buys the next of the 10 biggest Heartbeat coins, going round them biggest first. Each buy is a random 2–6% of the SOL in the wallet.</p></li>
+    <li class="step"><span class="n">04</span><svg viewBox="0 0 44 30" aria-hidden="true"><rect x="2" y="4" width="6" height="22" rx="3"/><rect x="12" y="8" width="6" height="14" rx="3"/><rect x="22" y="12" width="6" height="6" rx="3" opacity=".35"/><rect x="32" y="12" width="6" height="6" rx="3" opacity=".35"/></svg><h3>Part of it is sold back</h3><p id="step4">A random 1–4 beats later it sells a random 40–80% of that buy back and keeps the rest, so every coin ends up with more bought than sold.</p></li>
   </ol>
   <div class="spec" aria-label="Current settings">
     <div><span class="label">A beat every</span><b class="num" id="spBeat">30<small>s</small></b></div>
-    <div><span class="label">Each buy</span><b class="num" id="spBuy">0<i>.02</i><small>SOL</small></b></div>
-    <div><span class="label">Sold back</span><b class="num" id="spBack">60<small>%</small></b><span class="sub" id="spBackSub">3 beats after the buy</span></div>
-    <div><span class="label">Coins worth at least</span><b class="num" id="spFloor">$10K</b></div>
+    <div><span class="label">Each buy</span><b class="num" id="spBuy">2–6<small>%</small></b><span class="sub">of the SOL in the wallet, chosen at random</span></div>
+    <div><span class="label">Sold back</span><b class="num" id="spBack">40–80<small>%</small></b><span class="sub" id="spBackSub">1–4 beats after the buy, chosen at random</span></div>
+    <div><span class="label">Coins traded</span><b class="num" id="spCoins">Top 10</b><span class="sub" id="spCoinsSub">Heartbeat coins by market cap</span></div>
   </div>
 </section>
 
 <!-- coins -->
 <section class="wrap page" data-page="coins">
   <h1 class="pt">Coins on Lifeline</h1>
-  <p class="ps" id="coinsLede">Heartbeat coins worth $10K or more. Lifeline trades each one in turn, biggest first.</p>
+  <p class="ps" id="coinsLede">The 10 biggest Heartbeat coins by market cap. Lifeline trades each one in turn, biggest first. Each chart shows Lifeline's own trades on that coin: buys above the line, sells below.</p>
   <div class="cards" id="cards"></div>
-  <div class="queue">
-    <h2>Next in line</h2>
-    <p id="queueLede">Heartbeat coins still under $10K. The bar shows how close each one is.</p>
-    <div class="qlist" id="queue"></div>
-  </div>
 </section>
 
 <!-- trades -->
@@ -243,7 +258,7 @@ footer{border-top:1px solid var(--line);margin-top:auto}
 </main>
 
 <footer><div class="wrap foot">
-  <a class="brand" href="/" data-go><img src="/mark-black.svg" alt=""><span>Lifeline</span></a>
+  <a class="brand" href="/" data-go><svg class="mark" viewBox="0 0 312 312" aria-hidden="true"></svg><span>Lifeline</span></a>
   <span>Independent project, not run by Heartbeat.</span>
   <span class="rt mono" id="walletTxt"></span>
 </div></footer>
@@ -251,13 +266,19 @@ footer{border-top:1px solid var(--line);margin-top:auto}
 <script>
 const $ = (id) => document.getElementById(id);
 const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; };
+const SVGNS = 'http://www.w3.org/2000/svg';
+const svg = (tag, attrs) => { const n = document.createElementNS(SVGNS, tag); for (const k in attrs) n.setAttribute(k, attrs[k]); return n; };
+const css = (name) => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
 const usd = (n) => !(n > 0) ? '–' : n >= 1e6 ? '$' + (n / 1e6).toFixed(2) + 'M' : n >= 1e3 ? '$' + (n / 1e3).toFixed(1) + 'K' : '$' + Math.round(n);
+const usd0 = (n) => '$' + Math.round(n).toLocaleString('en-US');
 const floorUsd = (n) => n >= 1e3 && n % 1e3 === 0 ? '$' + n / 1e3 + 'K' : '$' + Number(n).toLocaleString('en-US');
 const sol3 = (n) => (Number(n) || 0).toFixed(3);
 const short = (s) => s && s.length > 12 ? s.slice(0, 4) + '…' + s.slice(-4) : (s || '');
 const ago = (ts) => { if (!ts) return '–'; const s = Math.max(0, (Date.now() - ts) / 1000);
   return s < 60 ? Math.floor(s) + 's ago' : s < 3600 ? Math.floor(s / 60) + 'm ago' : s < 86400 ? Math.floor(s / 3600) + 'h ago' : Math.floor(s / 86400) + 'd ago'; };
 const clock = (ts) => new Date(ts).toLocaleTimeString('en-GB');
+const hhmm = (ts) => new Date(ts).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
+const HB = 'https://hrtbt.fun/c/';   // each coin's page on Heartbeat
 const ext = (a, href) => { a.href = href; a.target = '_blank'; a.rel = 'noopener'; return a; };
 function avatar(c) {
   const box = el('span', 'av', (c.symbol || '?').replace(/[^\p{L}\p{N}]/gu, '').slice(0, 2).toUpperCase() || '•');
@@ -272,20 +293,30 @@ function big(node, v, unit, dp = 3) {
 }
 const tri = (sell) => el('span', 'tri ' + (sell ? 's' : 'b'));
 
+// the mark: nine bars, drawn once into every .mark
+const BARS = [[12, 153, 32], [45, 153, 32], [78, 135, 50], [111, 153, 56], [144, 47, 152], [177, 139, 126], [210, 153, 32], [243, 125, 60], [276, 153, 32]];
+document.querySelectorAll('svg.mark').forEach((m) => BARS.forEach(([x, y, h], i) => {
+  const r = svg('rect', { x, y, width: 24, height: h, rx: 12, fill: 'currentColor' }); r.style.setProperty('--i', i); m.append(r);
+}));
+function kick() { const m = $('logo'); m.classList.add('kick'); setTimeout(() => m.classList.remove('kick'), 900); }
+
 // Shown until the bot's live data.json answers. Real coins and market caps read from
 // hrtbt.fun/api/coins on Dec 12, 2026. No trades or totals are made up.
 const SNAPSHOT = { snapshot: true, dryRun: false, updatedAt: null, nextCycleAt: null, nextBeatAt: null, next: null,
-  feeSymbol: 'BEAT',
-  config: { minMcapUsd: 10000, cycleMinutes: 10, pulseSeconds: 30, pulseBuySol: 0.02, sellBackPct: 60, sellAfterBeats: 3, lifelineMint: '', xUrl: '', wallet: '' },
+  feeSymbol: 'BEAT', solUsd: 0, history: [],
+  config: { maxCoins: 10, minMcapUsd: 0, cycleMinutes: 10, pulseSeconds: 30, buyPctMin: 2, buyPctMax: 6, sellBackMin: 40, sellBackMax: 80, sellAfterMin: 1, sellAfterMax: 4, lifelineMint: '', xUrl: '', wallet: '' },
   totals: { solBought: 0, solSold: 0, buys: 0, sells: 0, feesClaimedSol: 0, cycles: 0 }, trades: [],
   coins: [["AnXu9xA4ShbGrPAUoKx4ic91J7hTUxiRcB717chUpump","MM","Market Maker",24225],["5HnWfbLFUoNcY7SZsWyrqTMRgZf9ATNUP1GyonuZpump","SNOWBALL","Snowball",13703],["AZe5XrrchHbaRAaD3wCsjJkpFyWk5ZWofcyHQgM4SNwH","SCAT","Snowfall Cat",6960],["5GmdzLSjooL2e4yTrnzMHSbARwuE4WkWHhtQ5jom6ZkX","HCAT","Heartbeat Cat",5317],["Avdi2yk9D4DxdsRQp3Bgz9jNmTtsM1GUmy4Uq8et5xFn","BURN","Burn",3679],["2j8GLxJ9JkcnwWaf8d1zwbRvov861fEM8sQ83zg4cmQc","SINU","Snowfall Inu",3265],["A7VcJ7QEdMntYgPkHQP99KzpbuMB86LWLHuXQR4Vpump","RATE","Heart Rate",3045],["6ez9muL4rXk3PFQojakdS1Xc2zwbeLwBR8bjkWhkpump","VCAT","Volume Cat",2857],["FqM7eu1JtRWFDUPaCjRV22kipvREQVQGqtyaPXnzpump","ILY","There Is No Meme, I Love You",2771],["B6eFR6k3DFNoP3JvjiwAX6PSGhSFPdQWvVqJhb3jU6kf","HINU","Heartbeat Inu",2518],["4AWy9fcx4CddJJw59zzUhQbMKbsqLxqumj1jw5TjAFCD","FAUCAT","Faucat",2488],["5GaSXPQ6NL6P5doVRsTGY9QCc9Wthbr12D4rpsgEWwvj","LIQUITITTY","liquititty",2216]]
-    .map(([mint, symbol, name, marketCap]) => ({ mint, symbol, name, image: '', marketCap, status: marketCap >= 10000 ? 'ok' : 'below-floor', solBought: 0, solSold: 0, buys: 0, sells: 0, lastTradeAt: null })) };
+    .slice(0, 10).map(([mint, symbol, name, marketCap]) => ({ mint, symbol, name, image: '', marketCap, status: 'ok', solBought: 0, solSold: 0, buys: 0, sells: 0, lastTradeAt: null, spark: [] })) };
 
 let data = null, lastSeen = null, filt = 'all';
 function render(d) {
   data = d;
   const cfg = d.config || {}, t = d.totals || {};
-  const floor = floorUsd(cfg.minMcapUsd || 0), mins = cfg.cycleMinutes || 10, secs = cfg.pulseSeconds || 30, pct = cfg.sellBackPct ?? 60, after = cfg.sellAfterBeats ?? 3;
+  const floor = floorUsd(cfg.minMcapUsd || 0), mins = cfg.cycleMinutes || 10, secs = cfg.pulseSeconds || 30, topN = cfg.maxCoins || 10;
+  const range = (a, b) => (a === b ? String(a) : a + '–' + b), pr = (n) => +Number(n).toFixed(1);
+  const buyR = range(pr(cfg.buyPctMin ?? 2), pr(cfg.buyPctMax ?? 6)), backR = range(cfg.sellBackMin ?? 40, cfg.sellBackMax ?? 80), afterR = range(cfg.sellAfterMin ?? 1, cfg.sellAfterMax ?? 4);
+  const which = 'the ' + topN + ' biggest Heartbeat coins' + (cfg.minMcapUsd > 0 ? ' worth ' + floor + ' or more' : '');
   const coins = d.coins || [], trades = d.trades || [], fee = '$' + (d.feeSymbol || 'BEAT');
   const on = coins.filter((c) => c.status === 'ok').sort((a, b) => b.marketCap - a.marketCap);
 
@@ -309,23 +340,29 @@ function render(d) {
   $('walletTxt').textContent = cfg.wallet ? 'Lifeline wallet ' + short(cfg.wallet) : '';
 
   // totals
-  big($('sVol'), (t.solBought || 0) + (t.solSold || 0), 'SOL');
-  $('sVolSub').textContent = (t.buys || 0).toLocaleString('en-US') + ' buys · ' + (t.sells || 0).toLocaleString('en-US') + ' sells';
+  const vol = (t.solBought || 0) + (t.solSold || 0), px = d.solUsd || 0;
+  big($('sVol'), vol, 'SOL');
+  $('sVolSub').textContent = px > 0 && vol > 0 ? usd0(vol * px) + ' · bought plus sold' : 'everything Lifeline bought and sold';
   big($('sNet'), Math.max(0, (t.solBought || 0) - (t.solSold || 0)), 'SOL');
+  $('sNetSub').textContent = (t.buys || 0).toLocaleString('en-US') + ' buys · ' + (t.sells || 0).toLocaleString('en-US') + ' sells';
   big($('sFees'), t.feesClaimedSol || 0, 'SOL');
+  $('sFeesSub').textContent = '$LIFELINE fees, paid in ' + fee;
   $('sCoins').textContent = on.length;
-  $('sCoinsSub').textContent = 'of ' + coins.length + ' Heartbeat coins';
+  $('sCoinsSub').textContent = 'the ' + topN + ' biggest Heartbeat coins';
 
-  // rotation: the coins the beat goes round, the next one marked
-  const rot = $('rot'); rot.replaceChildren(el('span', '', on.length ? 'In rotation' : 'No Heartbeat coin is worth ' + floor + ' right now'));
+  // under the chart: what the marks mean, then the coins the beat goes round with the next one marked
+  const lg = $('legend'); lg.replaceChildren();
+  const k1 = el('span', 'lg'); k1.append(el('span', 'ln'), 'Volume provided');
+  const k2 = el('span', 'lg'); k2.append(tri(false), 'Bought');
+  const k3 = el('span', 'lg'); k3.append(tri(true), 'Sold');
+  lg.append(k1, k2, k3, el('span', 'sep'), el('span', '', on.length ? 'In rotation' : 'No Heartbeat coin qualifies right now'));
   const nextMint = d.next && d.next.mint ? d.next.mint : (on[0] && on[0].mint);
-  for (const c of on.slice(0, 10)) { const a = ext(el('a', c.mint === nextMint ? 'next' : '', '$' + c.symbol), 'https://pump.fun/coin/' + c.mint); if (c.mint === nextMint) a.title = 'Next buy'; rot.append(a); }
-  if (on.length > 10) rot.append(el('span', '', '+' + (on.length - 10) + ' more'));
+  for (const c of on.slice(0, 10)) { const a = ext(el('a', c.mint === nextMint ? 'next' : '', '$' + c.symbol), HB + c.mint); a.title = c.mint === nextMint ? 'Next buy · open on Heartbeat' : 'Open on Heartbeat'; lg.append(a); }
 
   // home feed
   const feed = $('feedRows'); feed.replaceChildren();
   if (!trades.length) feed.append(el('p', 'none', 'No trades yet. The first one lands once $LIFELINE fees come in.'));
-  for (const b of trades.slice(0, 14)) {
+  for (const b of trades.slice(0, 24)) {
     const sell = b.side === 'sell', fees = b.side === 'fees', row = ext(el('a', 'r'), 'https://solscan.io/tx/' + b.sig);
     const s = el('span', 's'); s.append(fees ? el('span', 'sq') : tri(sell), fees ? 'Fees' : sell ? 'Sell' : 'Buy');
     row.append(el('span', 't', clock(b.ts)), s, el('span', 'c', fees ? '$' + b.symbol + ' to SOL' : '$' + b.symbol), fees ? el('span', '', sol3(b.sol) + ' SOL') : el('span', sell ? 'neg' : 'pos', (sell ? '−' : '+') + sol3(b.sol) + ' SOL'));
@@ -333,51 +370,56 @@ function render(d) {
   }
 
   // how it works follows the bot's settings
-  $('step1').textContent = '$LIFELINE is paired with ' + fee + ', so buying it means buying ' + fee + ' first. Every trade pays a small creator fee in ' + fee + ' to the Lifeline wallet.';
-  $('step2').textContent = 'Every ' + mins + ' minutes Lifeline claims the ' + fee + ' that came in and sells it for SOL. That SOL is the only money it ever trades with.';
-  $('sFeesSub').textContent = '$LIFELINE fees, paid in ' + fee;
-  $('step3').textContent = 'Every ' + secs + ' seconds Lifeline buys the next Heartbeat coin worth ' + floor + ' or more, going round them biggest first.';
-  $('step4').textContent = 'A few beats later it sells ' + pct + '% of that buy back and keeps the rest, so every coin ends up with more bought than sold.';
+  $('howLede').textContent = '$LIFELINE is paired with ' + fee + ', Heartbeat\'s own coin. Trading it puts volume through ' + fee + ', and its fees keep ' + which + ' trading.';
+  $('step1').textContent = '$LIFELINE trades against ' + fee + ', not SOL. To buy it you buy ' + fee + ' first, and the ' + fee + ' behind it stays in its pool. So demand for $LIFELINE is demand for Heartbeat\'s own coin.';
+  $('step2').textContent = 'Every trade pays a small creator fee in ' + fee + '. Every ' + mins + ' minutes Lifeline claims it and sells it for SOL. That SOL is the only money it ever trades with.';
+  $('step3').textContent = 'Every ' + secs + ' seconds Lifeline buys the next of ' + which + ', going round them biggest first. Each buy is a random ' + buyR + '% of the SOL in the wallet.';
+  $('step4').textContent = 'A random ' + afterR + ' beats later it sells a random ' + backR + '% of that buy back and keeps the rest, so every coin ends up with more bought than sold.';
   big($('spBeat'), secs, 's', 0);
-  big($('spBuy'), cfg.pulseBuySol ?? 0.02, 'SOL', String(cfg.pulseBuySol ?? 0.02).includes('.') ? Math.min(3, String(cfg.pulseBuySol ?? 0.02).split('.')[1].length) : 0);
-  big($('spBack'), pct, '%', 0);
-  $('spBackSub').textContent = after + ' beat' + (after === 1 ? '' : 's') + ' after the buy';
-  $('spFloor').textContent = floor;
+  $('spBuy').replaceChildren(buyR, el('small', '', '%'));
+  $('spBack').replaceChildren(backR, el('small', '', '%'));
+  $('spBackSub').textContent = afterR + ' beat' + (afterR === '1' ? '' : 's') + ' after the buy, chosen at random';
+  $('spCoins').textContent = 'Top ' + topN;
+  $('spCoinsSub').textContent = 'Heartbeat coins by market cap' + (cfg.minMcapUsd > 0 ? ', worth ' + floor + '+' : '');
 
   // coins on Lifeline
-  $('coinsLede').textContent = 'Heartbeat coins worth ' + floor + ' or more. Lifeline trades each one in turn, biggest first.';
-  $('queueLede').textContent = 'Heartbeat coins still under ' + floor + '. The bar shows how close each one is.';
+  $('coinsLede').textContent = 'The ' + topN + ' biggest Heartbeat coins by market cap' + (cfg.minMcapUsd > 0 ? ' worth ' + floor + ' or more' : '') + '. Lifeline trades each one in turn, biggest first. Each chart shows Lifeline\'s own trades on that coin: buys above the line, sells below.';
   const cards = $('cards'); cards.replaceChildren();
-  if (!on.length) cards.append(el('p', 'none', 'No Heartbeat coin is worth ' + floor + ' right now. Lifeline checks again every ' + mins + ' minutes.'));
+  if (!on.length) cards.append(el('p', 'none', 'No Heartbeat coin qualifies right now. Lifeline checks again every ' + mins + ' minutes.'));
   for (const c of on) {
-    const a = ext(el('a', 'coin'), 'https://pump.fun/coin/' + c.mint);
+    const a = ext(el('a', 'coin'), HB + c.mint); a.title = 'Open on Heartbeat';
     const head = el('div', 'chead'); head.append(avatar(c), el('span', 'nm', c.name || c.symbol), el('span', 'sym', '$' + c.symbol), el('span', 'mc', usd(c.marketCap)));
-    const bought = c.solBought || 0, sold = c.solSold || 0, tot = bought + sold;
-    const split = el('div', 'split'); split.title = 'Bought ' + sol3(bought) + ' SOL · sold ' + sol3(sold) + ' SOL';
-    if (tot > 0) { const b = el('i', 'b'), s = el('i', 's'); b.style.width = (bought / tot * 100).toFixed(1) + '%'; s.style.width = (sold / tot * 100).toFixed(1) + '%'; split.append(b, s); }
+    const bought = c.solBought || 0, sold = c.solSold || 0;
     const meta = el('div', 'cmeta');
     const net = el('span'); net.append(el('b', '', sol3(Math.max(0, bought - sold)) + ' SOL'), ' net bought');
+    const v = el('span'); v.append(el('b', '', sol3(bought + sold) + ' SOL'), ' volume');
     const n = (c.buys || 0) + (c.sells || 0), tr = el('span'); tr.append(el('b', '', String(n)), n === 1 ? ' trade' : ' trades');
-    meta.append(net, tr, el('span', '', c.lastTradeAt ? 'last ' + ago(c.lastTradeAt) : 'no trades yet'));
-    a.append(head, split, meta); cards.append(a);
+    meta.append(net, v, tr, el('span', '', c.lastTradeAt ? 'last ' + ago(c.lastTradeAt) : 'no trades yet'));
+    a.append(head, spark(c.spark || []), meta); cards.append(a);
   }
-  const floorN = cfg.minMcapUsd || 1;
-  const waiting = coins.filter((c) => c.status === 'below-floor' && c.marketCap > 0).sort((a, b) => b.marketCap - a.marketCap).slice(0, 12);
-  const q = $('queue'); q.replaceChildren();
-  for (const c of waiting) {
-    const a = ext(el('a', 'q'), 'https://pump.fun/coin/' + c.mint);
-    const tr = el('span', 'track'), fill = el('i'); fill.style.width = Math.min(100, Math.max(2, c.marketCap / floorN * 100)).toFixed(1) + '%'; tr.append(fill);
-    a.append(el('strong', '', (c.name || c.symbol)), el('span', 'mono', usd(c.marketCap) + ' / ' + floor), tr);
-    q.append(a);
-  }
-  if (!waiting.length) q.append(el('p', 'none', 'Every tracked coin is already on Lifeline.'));
 
   renderTrades();
   const last = trades.find((b) => b.side !== 'fees');
   if (last && lastSeen && last.sig !== lastSeen) kick();
   lastSeen = last ? last.sig : lastSeen;
-  tick();
+  tick(); drawChart();
 }
+
+// a coin's small chart: Lifeline's last trades on it, oldest to newest. Buys rise from the line, sells hang below it.
+function spark(vals) {
+  const W = 300, H = 64, mid = 38, s = svg('svg', { class: 'spark', viewBox: `0 0 ${W} ${H}`, preserveAspectRatio: 'none', role: 'img' });
+  s.setAttribute('aria-label', vals.length ? vals.length + ' recent trades by Lifeline: ' + vals.filter((v) => v > 0).length + ' buys and ' + vals.filter((v) => v < 0).length + ' sells' : 'No trades by Lifeline yet');
+  s.append(svg('line', { x1: 0, x2: W, y1: mid, y2: mid, stroke: css('--line'), 'stroke-width': 1, 'vector-effect': 'non-scaling-stroke' }));
+  if (!vals.length) return s;
+  const slots = 40, step = W / slots, bw = step * .62, max = Math.max(...vals.map(Math.abs)) || 1, up = mid - 4, down = H - mid - 3;
+  vals.forEach((v, i) => {
+    const x = (slots - vals.length + i) * step + (step - bw) / 2, h = Math.max(2, Math.abs(v) / max * (v > 0 ? up : down));
+    const r = svg('rect', { x: x.toFixed(2), y: (v > 0 ? mid - 1 - h : mid + 1).toFixed(2), width: bw.toFixed(2), height: h.toFixed(2), rx: 1.5, fill: css(v > 0 ? '--buy' : '--sell') });
+    const tt = svg('title', {}); tt.textContent = (v > 0 ? 'Bought ' : 'Sold ') + sol3(Math.abs(v)) + ' SOL'; r.append(tt); s.append(r);
+  });
+  return s;
+}
+
 function renderTrades() {
   const rows = $('tradeRows'), trades = ((data && data.trades) || []).filter((b) => filt === 'all' || b.side === filt); rows.replaceChildren();
   if (!trades.length) { const tr = el('tr'), td = el('td', 'empty', filt === 'all' ? 'No trades yet. The first one lands once $LIFELINE fees come in.' : 'None yet.'); td.colSpan = 6; tr.append(td); rows.append(tr); }
@@ -385,15 +427,15 @@ function renderTrades() {
     const tr = el('tr'), sell = b.side === 'sell', fees = b.side === 'fees';
     const tm = el('td', 'mono', clock(b.ts)); tm.title = new Date(b.ts).toLocaleString();
     const sd = el('td'), side = el('span', 'side'); side.append(fees ? el('span', 'sq') : tri(sell), fees ? 'Fees to SOL' : sell ? 'Sell' : 'Buy'); sd.append(side);
-    const cc = el('td'), cw = el('span', 'coincell'); cw.append(avatar(b), el('span', 'mono', '$' + b.symbol)); cc.append(cw);
+    const cc = el('td'), cw = fees ? el('span', 'coincell') : ext(el('a', 'coincell'), HB + b.mint); cw.append(avatar(b), el('span', 'mono', '$' + b.symbol)); cc.append(cw);
     const amt = el('td', 'rt mono'); amt.append(fees ? el('span', '', sol3(b.sol)) : el('span', sell ? 'neg' : 'pos', (sell ? '−' : '+') + sol3(b.sol)));
     const tk = el('td', 'rt mono', b.tokens > 0 ? Math.round(b.tokens).toLocaleString('en-US') : '–');
     const tx = el('td', 'mono'); tx.append(ext(el('a', '', short(b.sig)), 'https://solscan.io/tx/' + b.sig));
     tr.append(tm, sd, cc, amt, tk, tx); rows.append(tr);
   }
 }
-document.querySelectorAll('.chip').forEach((c) => c.addEventListener('click', () => {
-  filt = c.dataset.f; document.querySelectorAll('.chip').forEach((o) => o.setAttribute('aria-pressed', String(o === c))); renderTrades();
+document.querySelectorAll('.chip[data-f]').forEach((c) => c.addEventListener('click', () => {
+  filt = c.dataset.f; document.querySelectorAll('.chip[data-f]').forEach((o) => o.setAttribute('aria-pressed', String(o === c))); renderTrades();
 }));
 
 // countdown to the next beat, with the bar filling as it gets closer
@@ -417,6 +459,119 @@ $('ca').addEventListener('click', async () => {
   setTimeout(() => { delete ca.dataset.busy; if (data) render(data); }, 1500);
 });
 
+// ---------- the chart: volume provided over time ----------
+// Top: the running total of everything Lifeline has bought and sold. Bottom: each slice of time, SOL bought above the
+// line and SOL sold below it. Before the first trade it idles as a slow pulse so the page isn't dead.
+const cv = $('chart'), cx = cv.getContext('2d');
+const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const RANGES = { 15: 1, 60: 1, 360: 5, 1440: 20 };            // minutes shown -> minutes per bar
+let rangeMin = 60, hover = null, idleLoop = false, geo = null;
+const g = (p, m, s, a) => a * Math.exp(-((p - m) ** 2) / (2 * s * s));
+const wave = (p) => g(p, .20, .022, .17) - g(p, .355, .012, .2) + g(p, .395, .014, 1) - g(p, .44, .016, .8) + g(p, .64, .04, .26);
+
+function buckets() {
+  const per = RANGES[rangeMin] * 60000, n = Math.round(rangeMin / RANGES[rangeMin]);
+  const end = Math.ceil(Date.now() / per) * per, start = end - n * per;
+  const out = Array.from({ length: n }, (_, i) => ({ t: start + i * per, buy: 0, sell: 0, cum: 0 }));
+  let after = 0;                                                // volume that happened later than a bar, to walk the total back
+  const t = (data && data.totals) || {}, total = (t.solBought || 0) + (t.solSold || 0);
+  for (const [m, b, s] of (data && data.history) || []) {
+    if (m < start) continue;
+    const i = Math.min(n - 1, Math.floor((m - start) / per)); out[i].buy += b; out[i].sell += s;
+  }
+  for (let i = n - 1; i >= 0; i--) { out[i].cum = total - after; after += out[i].buy + out[i].sell; }
+  return { out, per, total, any: after > 0 };
+}
+function fit() {
+  const w = cv.clientWidth, h = cv.clientHeight; if (!w || !h) return null;
+  const dpr = Math.min(2, devicePixelRatio || 1);
+  if (cv.width !== Math.round(w * dpr) || cv.height !== Math.round(h * dpr)) { cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); }
+  cx.setTransform(dpr, 0, 0, dpr, 0, 0); cx.clearRect(0, 0, w, h);
+  return { w, h };
+}
+function drawIdle(now) {
+  if (!idleLoop) return;                                        // real data arrived: the chart has the canvas now
+  const s = fit(); if (!s) { idleLoop = false; return; }
+  const { w, h } = s, pitch = w < 620 ? 10 : 13, bw = pitch * .46, n = Math.floor(w / pitch);
+  const per = n / Math.max(1, Math.round(n / Math.max(22, n / Math.max(2, Math.round(w / 420))))), mid = h * .46, amp = Math.min(h * .34, 150), base = bw / 2 + 1;
+  const head = still ? n : ((now / 3600) % 1) * n;
+  for (let i = 0; i < n; i++) {
+    let up = 0, dn = 0;
+    for (let k = 0; k < 5; k++) { const v = wave(((i + k / 5) % per) / per); if (v > up) up = v; if (-v > dn) dn = -v; }
+    const since = (head - i + n) % n;
+    let a = still ? .5 : since < 1 ? 1 : Math.max(.1, .75 - since / (n * .9));
+    if (!still && since > n - 2) a = .1;
+    const top = mid - base - up * amp, bot = mid + base + dn * amp;
+    cx.globalAlpha = a; cx.fillStyle = !still && since < 1 ? css('--live') : css('--ink');
+    cx.beginPath(); cx.roundRect ? cx.roundRect(i * pitch, top, bw, bot - top, bw / 2) : cx.rect(i * pitch, top, bw, bot - top); cx.fill();
+  }
+  cx.globalAlpha = 1;
+  if (!still && idleLoop) requestAnimationFrame(drawIdle); else idleLoop = false;
+}
+function drawChart() {
+  if (!data) return;
+  const { out, per, total, any } = buckets();
+  const idle = !(total > 0);
+  $('idle').hidden = !idle;
+  if (idle) { geo = null; $('tip').hidden = true; if (!idleLoop) { idleLoop = true; requestAnimationFrame(drawIdle); } return; }
+  idleLoop = false;
+  const s = fit(); if (!s) return;
+  const { w, h } = s, ink = css('--ink'), mute = css('--mute'), line = css('--line'), buy = css('--buy'), sell = css('--sell');
+  const R = 78, B = 20, T = 12, pw = w - R, n = out.length, step = pw / n;
+  const lineH = Math.max(60, (h - T - B) * .56), gap = 16, barTop = T + lineH + gap, barH = h - B - barTop, barMid = barTop + barH * .56;
+  cx.font = '11px "Geist Mono", ui-monospace, monospace'; cx.textBaseline = 'middle';
+
+  // top panel: the running total
+  let lo = out[0].cum, hi = total; if (hi - lo < 1e-9) { lo = Math.max(0, hi - (hi * .1 || .01)); }
+  const padv = (hi - lo) * .12, y = (v) => T + lineH - ((v - (lo - padv)) / ((hi + padv) - (lo - padv))) * lineH;
+  cx.strokeStyle = line; cx.lineWidth = 1; cx.fillStyle = mute; cx.textAlign = 'left';
+  for (const v of [lo, (lo + hi) / 2]) { const yy = Math.round(y(v)) + .5; cx.beginPath(); cx.moveTo(0, yy); cx.lineTo(pw, yy); cx.stroke(); cx.fillText(sol3(v), pw + 10, yy); }
+  cx.beginPath(); cx.moveTo(0, y(out[0].cum - out[0].buy - out[0].sell));
+  out.forEach((b, i) => { const x0 = i * step, x1 = (i + 1) * step, prev = b.cum - b.buy - b.sell; cx.lineTo(x0, y(prev)); cx.lineTo(x0 + step / 2, y(b.cum)); cx.lineTo(x1, y(b.cum)); });
+  cx.strokeStyle = ink; cx.lineWidth = 2; cx.lineJoin = 'round'; cx.stroke();
+  cx.lineTo(pw, T + lineH); cx.lineTo(0, T + lineH); cx.closePath(); cx.fillStyle = 'rgba(242,243,244,.045)'; cx.fill();
+  // the current total, tagged at the end of the line
+  const ty = Math.round(y(total)), tag = sol3(total) + ' SOL', tw = cx.measureText(tag).width + 12;
+  cx.fillStyle = ink; cx.beginPath(); cx.roundRect ? cx.roundRect(pw + 6, ty - 9, tw, 18, 4) : cx.rect(pw + 6, ty - 9, tw, 18); cx.fill();
+  cx.fillStyle = css('--bg'); cx.fillText(tag, pw + 12, ty + .5);
+
+  // bottom panel: bought above the line, sold below it
+  const max = Math.max(...out.map((b) => Math.max(b.buy, b.sell))) || 1, upH = barMid - barTop - 2, dnH = barTop + barH - barMid - 2, bw = Math.max(2, Math.min(14, step - 2));
+  cx.strokeStyle = line; cx.lineWidth = 1; cx.beginPath(); cx.moveTo(0, Math.round(barMid) + .5); cx.lineTo(pw, Math.round(barMid) + .5); cx.stroke();
+  out.forEach((b, i) => {
+    const x = i * step + (step - bw) / 2;
+    if (b.buy > 0) { const hh = Math.max(2, b.buy / max * upH); cx.fillStyle = buy; cx.beginPath(); cx.roundRect ? cx.roundRect(x, barMid - 1 - hh, bw, hh, [2, 2, 0, 0]) : cx.rect(x, barMid - 1 - hh, bw, hh); cx.fill(); }
+    if (b.sell > 0) { const hh = Math.max(2, b.sell / max * dnH); cx.fillStyle = sell; cx.beginPath(); cx.roundRect ? cx.roundRect(x, barMid + 2, bw, hh, [0, 0, 2, 2]) : cx.rect(x, barMid + 2, bw, hh); cx.fill(); }
+  });
+  cx.fillStyle = mute; cx.textAlign = 'left'; cx.fillText(sol3(max), pw + 10, barTop + 6);
+
+  // time along the bottom
+  cx.textAlign = 'center';
+  const marks = w < 560 ? 3 : 5;
+  for (let k = 0; k <= marks; k++) { const i = Math.round(k / marks * n), x = Math.min(pw - 18, Math.max(18, i * step)); cx.fillText(hhmm(out[0].t + i * per), x, h - 7); }
+
+  // hover: a line through both panels
+  geo = { out, per, step, pw, n };
+  if (hover != null && hover < n) { const x = Math.round((hover + .5) * step) + .5; cx.strokeStyle = '#4A4E57'; cx.beginPath(); cx.moveTo(x, T); cx.lineTo(x, h - B); cx.stroke(); }
+}
+function showTip(px) {
+  if (!geo) return;
+  const i = Math.max(0, Math.min(geo.n - 1, Math.floor(px / geo.step))), b = geo.out[i], tip = $('tip');
+  hover = i; drawChart();
+  const row = (color, label, val) => { const d = el('div'); const k = el('span', 'k'); k.style.background = color; d.append(k, label + ' ', el('b', '', val)); return d; };
+  tip.replaceChildren(el('div', '', hhmm(b.t) + '–' + hhmm(b.t + geo.per)), row(css('--buy'), 'Bought', sol3(b.buy) + ' SOL'), row(css('--sell'), 'Sold', sol3(b.sell) + ' SOL'), row(css('--ink'), 'Total so far', sol3(b.cum) + ' SOL'));
+  tip.hidden = false;
+  const x = (i + .5) * geo.step; tip.style.left = (x > geo.pw / 2 ? x - tip.offsetWidth - 12 : x + 12) + 'px';
+}
+$('scope').addEventListener('pointermove', (e) => { const r = cv.getBoundingClientRect(), px = e.clientX - r.left; if (geo && px >= 0 && px <= geo.pw) showTip(px); else hideTip(); });
+$('scope').addEventListener('pointerleave', hideTip);
+function hideTip() { if (hover == null) return; hover = null; $('tip').hidden = true; drawChart(); }
+document.querySelectorAll('.chip[data-r]').forEach((c) => c.addEventListener('click', () => {
+  rangeMin = +c.dataset.r; document.querySelectorAll('.chip[data-r]').forEach((o) => o.setAttribute('aria-pressed', String(o === c))); hideTip(); drawChart();
+}));
+addEventListener('resize', drawChart);
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(drawChart);
+
 // Pages: /, /how, /coins and /trades. Switching doesn't reload; the data keeps updating underneath.
 const PAGES = { '/': 'home', '/how': 'how', '/coins': 'coins', '/trades': 'trades', '/buys': 'trades' };
 const TITLES = { home: 'Lifeline', how: 'How it works · Lifeline', coins: 'Coins · Lifeline', trades: 'Trades · Lifeline' };
@@ -426,7 +581,7 @@ function show(path) {
   document.querySelectorAll('.nav a').forEach((a) => { if (a.getAttribute('href') === '/' + page) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
   document.title = TITLES[page];
   scrollTo(0, 0);
-  if (page === 'home') startDraw();
+  if (page === 'home') drawChart();
 }
 document.addEventListener('click', (e) => {
   const a = e.target.closest('a[data-go]');
@@ -437,41 +592,7 @@ document.addEventListener('click', (e) => {
 });
 addEventListener('popstate', () => show(location.pathname));
 
-// Pulse monitor: bars in the logo's style, a sweep passing over a steady heartbeat.
-// Decorative. A new trade sends one stronger beat through the sweep.
-const cv = $('ecg'), cx = cv.getContext('2d');
-const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-const g = (p, m, s, a) => a * Math.exp(-((p - m) ** 2) / (2 * s * s));
-const wave = (p) => g(p, .20, .022, .17) - g(p, .355, .012, .2) + g(p, .395, .014, 1) - g(p, .44, .016, .8) + g(p, .64, .04, .26);
-let boostUntil = 0, looping = false;
-function kick() { boostUntil = performance.now() + 2600; }
-function draw(now) {
-  const w = cv.clientWidth, h = cv.clientHeight;
-  if (!w || !h) { looping = false; return; }                // not on the home page: stop until it is shown again
-  const dpr = Math.min(2, devicePixelRatio || 1);
-  if (cv.width !== Math.round(w * dpr) || cv.height !== Math.round(h * dpr)) { cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); }
-  cx.setTransform(dpr, 0, 0, dpr, 0, 0); cx.clearRect(0, 0, w, h);
-  const pitch = w < 620 ? 10 : 13, bw = pitch * .46, n = Math.floor(w / pitch), x0 = 0;
-  const per = n / Math.max(1, Math.round(n / Math.max(22, n / Math.max(2, Math.round(w / 420))))), mid = h * .52, amp = Math.min(h * .4, 170), base = bw / 2 + 1;
-  const head = still ? n : ((now / 3600) % 1) * n, boosted = now < boostUntil;
-  for (let i = 0; i < n; i++) {
-    let up = 0, dn = 0;
-    for (let k = 0; k < 5; k++) { const v = wave(((i + k / 5) % per) / per); if (v > up) up = v; if (-v > dn) dn = -v; }
-    const since = (head - i + n) % n;
-    let a = still ? .9 : since < 1 ? 1 : Math.max(.13, 1 - since / (n * .9));
-    if (!still && since > n - 2) a = .13;
-    const bigger = boosted && since < per ? 1.12 : 1;
-    const top = mid - base - up * amp * bigger, bot = mid + base + dn * amp * bigger;
-    cx.globalAlpha = a; cx.fillStyle = !still && since < 1 ? '#E5484D' : '#0A0A0B';
-    cx.beginPath(); cx.roundRect ? cx.roundRect(x0 + i * pitch, top, bw, bot - top, bw / 2) : cx.rect(x0 + i * pitch, top, bw, bot - top); cx.fill();
-  }
-  cx.globalAlpha = 1;
-  if (!still) requestAnimationFrame(draw); else looping = false;
-}
-function startDraw() { if (!looping) { looping = true; requestAnimationFrame(draw); } }
-addEventListener('resize', () => { if (still) startDraw(); });
-
-render(SNAPSHOT); load(); setInterval(load, 10000); setInterval(tick, 100);
+render(SNAPSHOT); load(); setInterval(load, 10000); setInterval(tick, 100); setInterval(() => { if (hover == null) drawChart(); }, 15000);
 show(location.pathname);
 </script>
 </body>

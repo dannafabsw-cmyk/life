@@ -98,13 +98,13 @@ console.log('all plan tests passed');
 // ---------- admin settings ----------
 {
   const { cleanSettings } = await import('./settings.mjs');
-  let r = cleanSettings({ pulseSeconds: '30', pulseBuySol: 0.02, sellBackPct: '60', dryRun: 'false', paused: true, junk: 1, PRIVATE_KEY: 'x' });
-  assert.deepEqual(r, { values: { dryRun: false, paused: true, pulseSeconds: 30, pulseBuySol: 0.02, sellBackPct: 60 }, errors: [] }, 'known settings only, strings turned into numbers');
+  let r = cleanSettings({ pulseSeconds: '30', buyPctMin: 2, sellBackMax: '80', pulseBuySol: 0.02, dryRun: 'false', paused: true, junk: 1, PRIVATE_KEY: 'x' });
+  assert.deepEqual(r, { values: { dryRun: false, paused: true, pulseSeconds: 30, buyPctMin: 2, sellBackMax: 80 }, errors: [] }, 'known settings only (old ones ignored), strings turned into numbers');
   assert.equal(cleanSettings({ pulseSeconds: 1 }).errors.length, 1, 'a beat faster than 5s is refused');
-  assert.equal(cleanSettings({ pulseBuySol: 50 }).errors.length, 1, 'a buy over 5 SOL is refused');
-  assert.equal(cleanSettings({ sellBackPct: 101 }).errors.length, 1);
-  assert.equal(cleanSettings({ sellAfterBeats: 2.5 }).errors.length, 1, 'whole beats only');
-  assert.equal(cleanSettings({ pulseBuySol: '' }).errors.length, 1, 'an empty number is refused, not read as 0');
+  assert.equal(cleanSettings({ buyPctMax: 80 }).errors.length, 1, 'a buy over 50% of the wallet is refused');
+  assert.equal(cleanSettings({ sellBackMax: 101 }).errors.length, 1);
+  assert.equal(cleanSettings({ sellAfterMax: 2.5 }).errors.length, 1, 'whole beats only');
+  assert.equal(cleanSettings({ maxBuySol: '' }).errors.length, 1, 'an empty number is refused, not read as 0');
   assert.equal(cleanSettings({ lifelineMint: 'AnXu9xA4ShbGrPAUoKx4ic91J7hTUxiRcB717chUpump' }).errors.length, 0);
   assert.equal(cleanSettings({ lifelineMint: 'not an address' }).errors.length, 1);
   assert.equal(cleanSettings({ lifelineMint: '' }).values.lifelineMint, '', 'the address can be cleared');
@@ -112,4 +112,32 @@ console.log('all plan tests passed');
   assert.equal(cleanSettings({ xUrl: 'javascript:alert(1)' }).errors.length, 1, 'only x.com links');
   assert.throws(() => cleanSettings({ pulseSeconds: 'abc' }, { strict: true }), /Seconds between beats/);
   console.log('all settings tests passed');
+}
+
+// ---------- top coins and random sizing ----------
+{
+  const { eligible, statuses, between, buySize } = await import('./plan.mjs');
+  const { checkRanges } = await import('./settings.mjs');
+  const many = Array.from({ length: 14 }, (_, i) => coin('C' + i, 'C' + i, 1000 * (i + 1)));
+  const r = { minMcapUsd: 0, exclude: [], includeMain: false, maxCoins: 10 };
+  const top = eligible(many, r);
+  assert.equal(top.length, 10, 'only the top 10');
+  assert.equal(top[0].mint, 'C13', 'biggest first'); assert.equal(top[9].mint, 'C4');
+  const st = statuses(many, r);
+  assert.equal(st.filter((c) => c.status === 'ok').length, 10);
+  assert.equal(st.find((c) => c.mint === 'C0').status, 'not-top', 'the 11th and smaller are left out');
+  assert.equal(eligible(many, { ...r, minMcapUsd: 12000 }).length, 3, 'the floor still applies on top of the top 10');
+  assert.equal(eligible(coins, { ...r, maxCoins: 10 }).some((c) => c.mint === 'DOG' || c.mint === 'BEAT' || c.mint === 'PEND'), false, 'BEAT-paired, unlocked and $BEAT are still left out');
+  for (let i = 0; i < 200; i++) { const v = between(40, 80); assert.ok(v >= 40 && v <= 80); }
+  assert.equal(between(80, 40, () => 0), 40, 'either order');
+  const b = { pctMin: 2, pctMax: 6, maxSol: 0.5, minSol: 0.005, costSol: 0.003 };
+  assert.equal(buySize({ ...b, freeSol: 1, rand: () => 0 }), 0.02, '2% of 1 SOL');
+  assert.equal(buySize({ ...b, freeSol: 1, rand: () => 1 }), 0.06, '6% of 1 SOL');
+  assert.equal(buySize({ ...b, freeSol: 100, rand: () => 1 }), 0.5, 'capped at the largest single buy');
+  assert.equal(buySize({ ...b, freeSol: 0.1, rand: () => 0 }), 0.005, 'never below the smallest buy');
+  assert.equal(buySize({ ...b, freeSol: 0.006 }), 0, 'not enough for a buy and its costs: wait');
+  for (let i = 0; i < 200; i++) { const f = Math.random() * 3; const v = buySize({ ...b, freeSol: f }); assert.ok(v === 0 || (v >= 0.005 && v <= 0.5 && v <= f - 0.003 + 1e-9), 'within limits ' + f + ' ' + v); }
+  assert.deepEqual(checkRanges({ buyPctMin: 2, buyPctMax: 6, sellBackMin: 40, sellBackMax: 80, sellAfterMin: 1, sellAfterMax: 4 }), []);
+  assert.equal(checkRanges({ buyPctMin: 7, buyPctMax: 6, sellBackMin: 40, sellBackMax: 80, sellAfterMin: 1, sellAfterMax: 4 }).length, 1);
+  console.log('all top-coin and sizing tests passed');
 }

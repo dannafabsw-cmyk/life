@@ -5,13 +5,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <title>Lifeline admin</title>
-<link rel="icon" href="/mark-black.svg">
+<link rel="icon" href="/logo.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#F3F4F6;--ink:#0A0A0B;--ink2:#3D4148;--mute:#7C818A;--faint:#B4B8BF;--line:#DFE1E5;--buy:#0E9867;--sell:#D4573B;--live:#E5484D;
-  --sans:"Geist",system-ui,-apple-system,"Segoe UI",sans-serif;--mono:"Geist Mono",ui-monospace,"SF Mono",Menlo,monospace;--pad:clamp(16px,2.8vw,38px);color-scheme:light}
+:root{--bg:#0A0A0B;--ink:#F2F3F4;--ink2:#B4B8C0;--mute:#7C818A;--faint:#4B4F58;--line:#1F2126;--edge:#2A2D33;--raise:#131417;--buy:#12A594;--sell:#EF5A3C;--live:#FF4D4F;
+  --sans:"Geist",system-ui,-apple-system,"Segoe UI",sans-serif;--mono:"Geist Mono",ui-monospace,"SF Mono",Menlo,monospace;--pad:clamp(16px,2.8vw,38px);color-scheme:dark}
 *{box-sizing:border-box} html,body{margin:0} [hidden]{display:none!important}
 body{background:var(--bg);color:var(--ink);font:15px/1.5 var(--sans);-webkit-font-smoothing:antialiased}
 a{color:inherit} .mono{font-family:var(--mono);font-variant-numeric:tabular-nums}
@@ -21,14 +21,14 @@ a{color:inherit} .mono{font-family:var(--mono);font-variant-numeric:tabular-nums
 .brand{display:flex;align-items:center;gap:9px;font-weight:600;font-size:17px;letter-spacing:-.02em;text-decoration:none}
 .brand img{width:26px;height:26px} .brand em{font-style:normal;font-weight:400;color:var(--mute)}
 .bar .rt{margin-left:auto;display:flex;gap:8px}
-.btn{display:inline-flex;align-items:center;justify-content:center;height:38px;padding:0 16px;border-radius:999px;font:500 14px var(--sans);border:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer;white-space:nowrap;text-decoration:none}
-.btn:hover{border-color:#B9BDC4} .btn.solid{background:var(--ink);color:#fff;border-color:var(--ink)} .btn.solid:hover{background:#2A2C30}
-.btn.go{background:var(--live);border-color:var(--live);color:#fff} .btn.go:hover{background:#CF3E43}
+.btn{display:inline-flex;align-items:center;justify-content:center;height:38px;padding:0 16px;border-radius:999px;font:500 14px var(--sans);border:1px solid var(--edge);background:transparent;color:var(--ink);cursor:pointer;white-space:nowrap;text-decoration:none}
+.btn:hover{border-color:#4A4E57} .btn.solid{background:var(--ink);color:#0A0A0B;border-color:var(--ink)} .btn.solid:hover{background:#D3D6DB}
+.btn.go{background:var(--live);border-color:var(--live);color:#0A0A0B} .btn.go:hover{background:#FF6B6D}
 .btn:disabled{opacity:.45;cursor:not-allowed}
 h1{font-size:clamp(30px,4vw,46px);line-height:1.05;letter-spacing:-.035em;font-weight:500;margin:0}
 h2{font-size:18px;font-weight:600;letter-spacing:-.015em;margin:0 0 4px}
 .label{font-size:13px;color:var(--mute)} .help{font-size:13px;color:var(--mute);margin:0}
-input[type=text],input[type=password],input[type=number]{width:100%;height:40px;padding:0 12px;border-radius:8px;border:1px solid var(--line);background:#fff;font:14.5px var(--mono);color:var(--ink)}
+input[type=text],input[type=password],input[type=number]{width:100%;height:40px;padding:0 12px;border-radius:8px;border:1px solid var(--edge);background:var(--raise);font:14.5px var(--mono);color:var(--ink)}
 input:focus{outline:2px solid var(--ink);outline-offset:1px;border-color:transparent}
 .err{color:var(--sell);font-size:14px;min-height:21px;margin:8px 0 0} .okmsg{color:var(--buy)}
 
@@ -39,11 +39,11 @@ input:focus{outline:2px solid var(--ink);outline-offset:1px;border-color:transpa
 .sec{padding:26px 0;border-top:1px solid var(--line)} .sec:first-of-type{border-top:0}
 .mode{display:flex;justify-content:space-between;align-items:flex-end;gap:24px;flex-wrap:wrap;padding:14px 0 30px}
 .mode .state{display:flex;align-items:center;gap:14px} .dot{width:12px;height:12px;border-radius:50%;background:var(--faint);flex:none}
-.dot.live{background:var(--live);animation:ping 1.4s infinite} .dot.paused{background:var(--ink)}
-@keyframes ping{0%{box-shadow:0 0 0 0 rgba(229,72,77,.45)}70%{box-shadow:0 0 0 9px rgba(229,72,77,0)}100%{box-shadow:0 0 0 0 rgba(229,72,77,0)}}
+.dot.live{background:var(--live);animation:ping 1.4s infinite} .dot.paused{background:var(--ink2)}
+@keyframes ping{0%{box-shadow:0 0 0 0 rgba(255,77,79,.5)}70%{box-shadow:0 0 0 9px rgba(255,77,79,0)}100%{box-shadow:0 0 0 0 rgba(255,77,79,0)}}
 .mode p{margin:8px 0 0;color:var(--ink2);max-width:60ch}
 .mode .acts{display:flex;gap:8px;flex-wrap:wrap}
-.confirm{margin-top:16px;padding:16px;border:1px solid var(--live);border-radius:12px;max-width:560px;background:#fff}
+.confirm{margin-top:16px;padding:16px;border:1px solid var(--live);border-radius:12px;max-width:560px;background:var(--raise)}
 .confirm p{margin:0 0 12px;color:var(--ink2)} .confirm .row{display:flex;gap:8px} .confirm input{max-width:160px;text-transform:uppercase}
 .facts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:22px 32px}
 .fact b{display:block;margin-top:4px;font:500 clamp(20px,2.4vw,28px)/1.1 var(--mono);letter-spacing:-.03em;overflow-wrap:anywhere}
@@ -53,19 +53,19 @@ input:focus{outline:2px solid var(--ink);outline-offset:1px;border-color:transpa
 .grid .wide{grid-column:span 2}
 .field label{display:block;font-size:13px;color:var(--ink2);margin-bottom:6px;font-weight:500} .field small{display:block;font-size:12.5px;color:var(--mute);margin-top:5px}
 @media (max-width:860px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}} @media (max-width:480px){.grid{grid-template-columns:1fr}.grid .wide{grid-column:auto}}
-.check{display:flex;align-items:center;gap:10px;margin-top:18px;font-size:14.5px} .check input{width:18px;height:18px;accent-color:var(--ink)}
+.check{display:flex;align-items:center;gap:10px;margin-top:18px;font-size:14.5px} .check input{width:18px;height:18px;accent-color:var(--buy)}
 .save{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin-top:22px}
 .est{font:13px var(--mono);color:var(--mute)}
 .rowbtns{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
 table{width:100%;border-collapse:collapse;font-size:14px;margin-top:10px} th,td{text-align:left;padding:9px 16px 9px 0;border-bottom:1px solid var(--line);white-space:nowrap} th{font-weight:400;color:var(--mute);font-size:13px}
-pre{margin:12px 0 0;padding:14px;background:#0A0A0B;color:#D9DCE1;border-radius:10px;font:12px/1.55 var(--mono);height:320px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere}
+pre{margin:12px 0 0;padding:14px;background:#050506;border:1px solid var(--line);color:#C9CDD3;border-radius:10px;font:12px/1.55 var(--mono);height:320px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere}
 </style>
 </head>
 <body>
 
 <!-- sign in -->
 <div class="wrap login" id="login" hidden>
-  <span class="brand"><img src="/mark-black.svg" alt="">Lifeline <em>admin</em></span>
+  <span class="brand"><img src="/mark-white.svg" alt="">Lifeline <em>admin</em></span>
   <form id="loginForm" autocomplete="off">
     <label class="label" for="pw">Admin password</label>
     <input type="password" id="pw" autocomplete="current-password" required>
@@ -76,14 +76,14 @@ pre{margin:12px 0 0;padding:14px;background:#0A0A0B;color:#D9DCE1;border-radius:
 
 <!-- panel off -->
 <div class="wrap login" id="off" hidden>
-  <span class="brand"><img src="/mark-black.svg" alt="">Lifeline <em>admin</em></span>
+  <span class="brand"><img src="/mark-white.svg" alt="">Lifeline <em>admin</em></span>
   <p style="margin-top:26px">The admin panel is off. Add a variable called <b class="mono">ADMIN_PASSWORD</b> on the server (in Railway: the service's Variables tab) with a long password, then open this page again.</p>
 </div>
 
 <!-- panel -->
 <div id="panel" hidden>
   <header class="wrap bar">
-    <span class="brand"><img src="/mark-black.svg" alt="">Lifeline <em>admin</em></span>
+    <span class="brand"><img src="/mark-white.svg" alt="">Lifeline <em>admin</em></span>
     <div class="rt"><a class="btn" id="viewSite" href="/" target="_blank" rel="noopener" hidden>View site</a><button class="btn" id="logout" type="button">Sign out</button></div>
   </header>
   <main class="wrap">
@@ -124,17 +124,22 @@ pre{margin:12px 0 0;padding:14px;background:#0A0A0B;color:#D9DCE1;border-radius:
       <form id="settings" autocomplete="off">
         <div class="grid">
           <div class="field"><label for="pulseSeconds">Seconds between beats</label><input type="number" id="pulseSeconds" step="1" min="5" max="3600" required><small>One buy per beat. 5 to 3600.</small></div>
-          <div class="field"><label for="pulseBuySol">SOL per buy</label><input type="number" id="pulseBuySol" step="0.001" min="0.001" max="5" required><small>Size of every buy.</small></div>
-          <div class="field"><label for="sellBackPct">Percent sold back</label><input type="number" id="sellBackPct" step="1" min="0" max="100" required><small>The rest of each buy is kept. 0 = never sell.</small></div>
-          <div class="field"><label for="sellAfterBeats">Beats before the sell-back</label><input type="number" id="sellAfterBeats" step="1" min="1" max="100" required><small>How long after a buy its sell-back happens.</small></div>
-          <div class="field"><label for="minMcapUsd">Market cap floor (USD)</label><input type="number" id="minMcapUsd" step="1" min="0" required><small>Only Heartbeat coins worth at least this are traded.</small></div>
+          <div class="field"><label for="buyPctMin">Smallest buy, % of wallet</label><input type="number" id="buyPctMin" step="0.1" min="0.1" max="50" required><small>Each buy is a random share of the free SOL…</small></div>
+          <div class="field"><label for="buyPctMax">Biggest buy, % of wallet</label><input type="number" id="buyPctMax" step="0.1" min="0.1" max="50" required><small>…somewhere between these two.</small></div>
+          <div class="field"><label for="maxBuySol">Largest single buy (SOL)</label><input type="number" id="maxBuySol" step="0.01" min="0.005" max="10" required><small>A cap, however full the wallet gets.</small></div>
+          <div class="field"><label for="sellBackMin">Smallest sell-back %</label><input type="number" id="sellBackMin" step="1" min="0" max="100" required><small>Each buy sells back a random share…</small></div>
+          <div class="field"><label for="sellBackMax">Biggest sell-back %</label><input type="number" id="sellBackMax" step="1" min="0" max="100" required><small>…between these two. The rest is kept.</small></div>
+          <div class="field"><label for="sellAfterMin">Soonest sell-back (beats)</label><input type="number" id="sellAfterMin" step="1" min="1" max="100" required><small>The sell-back lands a random number…</small></div>
+          <div class="field"><label for="sellAfterMax">Latest sell-back (beats)</label><input type="number" id="sellAfterMax" step="1" min="1" max="100" required><small>…of beats after its buy.</small></div>
+          <div class="field"><label for="maxCoins">Coins traded</label><input type="number" id="maxCoins" step="1" min="1" max="50" required><small>The biggest this many Heartbeat coins by market cap.</small></div>
+          <div class="field"><label for="minMcapUsd">Market cap floor (USD)</label><input type="number" id="minMcapUsd" step="1" min="0" required><small>0 = no floor, just the top coins.</small></div>
           <div class="field"><label for="cycleMinutes">Minutes between fee claims</label><input type="number" id="cycleMinutes" step="1" min="1" max="1440" required><small>Also how often the coin list refreshes.</small></div>
           <div class="field"><label for="reserveSol">SOL kept in reserve</label><input type="number" id="reserveSol" step="0.01" min="0" max="10" required><small>Never spent, so network fees can always be paid.</small></div>
           <div class="field"><label for="slippagePct">Slippage percent</label><input type="number" id="slippagePct" step="1" min="1" max="50" required><small>How far the price may move during a trade.</small></div>
           <div class="field wide"><label for="lifelineMint">$LIFELINE contract address</label><input type="text" id="lifelineMint" spellcheck="false"><small>Turns on the Buy buttons and the CA on the site. Never traded by the bot.</small></div>
           <div class="field wide"><label for="xUrl">X link</label><input type="text" id="xUrl" spellcheck="false" placeholder="https://x.com/yourname"><small>Shown in the site's top bar.</small></div>
         </div>
-        <label class="check"><input type="checkbox" id="claimFees"> Claim $LIFELINE creator fees automatically (the $BEAT in the wallet is sold for SOL either way)</label>
+        <label class="check"><input type="checkbox" id="claimFees"> Claim $LIFELINE creator fees automatically. You can still claim by hand; any $BEAT in the wallet is sold for SOL either way.</label>
         <div class="save"><button class="btn solid" type="submit">Save settings</button><span class="est" id="est"></span></div>
         <p class="err" id="setErr" role="alert"></p>
       </form>
@@ -150,7 +155,7 @@ pre{margin:12px 0 0;padding:14px;background:#0A0A0B;color:#D9DCE1;border-radius:
     <section class="sec">
       <h2>Waiting sell-backs</h2>
       <p class="help" id="pendNone">None waiting.</p>
-      <table id="pendTable" hidden><thead><tr><th>Coin</th><th>Tokens to sell</th><th>Due</th><th>Tries</th></tr></thead><tbody id="pendRows"></tbody></table>
+      <table id="pendTable" hidden><thead><tr><th>Coin</th><th>Tokens to sell</th><th>Share of the buy</th><th>Due</th><th>Tries</th></tr></thead><tbody id="pendRows"></tbody></table>
     </section>
 
     <section class="sec">
@@ -163,7 +168,7 @@ pre{margin:12px 0 0;padding:14px;background:#0A0A0B;color:#D9DCE1;border-radius:
 
 <script>
 const $ = (id) => document.getElementById(id);
-const NUMS = ['pulseSeconds', 'pulseBuySol', 'sellBackPct', 'sellAfterBeats', 'minMcapUsd', 'cycleMinutes', 'reserveSol', 'slippagePct'];
+const NUMS = ['pulseSeconds', 'buyPctMin', 'buyPctMax', 'maxBuySol', 'sellBackMin', 'sellBackMax', 'sellAfterMin', 'sellAfterMax', 'maxCoins', 'minMcapUsd', 'cycleMinutes', 'reserveSol', 'slippagePct'];
 const TEXTS = ['lifelineMint', 'xUrl'];
 let S = null, dirty = false, timer = null;
 
@@ -181,7 +186,7 @@ function paint(s, fillForm) {
   $('mDot').className = 'dot' + (c.paused ? ' paused' : live ? ' live' : '');
   $('mTitle').textContent = c.paused ? (live ? 'Paused (live)' : 'Paused (test mode)') : live ? 'Live' : 'Test mode';
   $('mText').textContent = c.paused ? 'Nothing is being bought or sold. Sell-backs that are waiting stay waiting until you resume.'
-    : live ? 'Real trades. Every ' + c.pulseSeconds + ' seconds the bot buys ' + c.pulseBuySol + ' SOL of the next coin and later sells ' + c.sellBackPct + '% of it back.'
+    : live ? 'Real trades. Every ' + c.pulseSeconds + ' seconds the bot buys ' + c.buyPctMin + '–' + c.buyPctMax + '% of the free SOL in one of the top ' + c.maxCoins + ' coins, then sells ' + c.sellBackMin + '–' + c.sellBackMax + '% of it back ' + c.sellAfterMin + '–' + c.sellAfterMax + ' beats later.'
     : 'Nothing is sent. The log shows what the bot would do, so you can check it before going live.';
   $('pauseBtn').textContent = c.paused ? 'Resume' : 'Pause';
   $('liveBtn').hidden = live; $('testBtn').hidden = !live;
@@ -206,7 +211,7 @@ function paint(s, fillForm) {
   const rows = $('pendRows'); rows.replaceChildren();
   for (const p of s.pending) {
     const tr = document.createElement('tr'), left = Math.round((p.dueAt - Date.now()) / 1000);
-    for (const v of ['$' + p.symbol, Math.round(p.tokens).toLocaleString('en-US'), left > 0 ? 'in ' + left + 's' : 'next beat', String(p.tries)]) { const td = document.createElement('td'); td.className = 'mono'; td.textContent = v; tr.append(td); }
+    for (const v of ['$' + p.symbol, Math.round(p.tokens).toLocaleString('en-US'), p.pct != null ? p.pct + '%' : '–', left > 0 ? 'in ' + left + 's' : 'next beat', String(p.tries)]) { const td = document.createElement('td'); td.className = 'mono'; td.textContent = v; tr.append(td); }
     rows.append(tr);
   }
   $('pendTable').hidden = !s.pending.length; $('pendNone').hidden = Boolean(s.pending.length);
@@ -220,12 +225,14 @@ function beat() {
   const left = Math.max(0, Math.round((S.nextBeatAt - Date.now()) / 1000));
   $('fBeat').textContent = S.settings.paused ? 'paused' : left + 's';
 }
-// what the numbers in the form add up to per hour
+// what the numbers in the form mean for the wallet as it is right now
 function estimate() {
-  const secs = Number($('pulseSeconds').value), buy = Number($('pulseBuySol').value), pct = Number($('sellBackPct').value);
-  if (!(secs > 0) || !(buy > 0)) { $('est').textContent = ''; return; }
-  const perHour = 3600 / secs * buy;
-  $('est').textContent = 'At these numbers: up to ' + Math.round(3600 / secs) + ' buys an hour, ' + perHour.toFixed(2) + ' SOL bought, about ' + (perHour * (1 - pct / 100)).toFixed(2) + ' SOL of it kept.';
+  const v = (k) => Number($(k).value), lo = Math.min(v('buyPctMin'), v('buyPctMax')), hi = Math.max(v('buyPctMin'), v('buyPctMax'));
+  if (!S || S.balanceSol == null || !(hi > 0)) { $('est').textContent = hi > 0 ? 'Each buy: ' + lo + '–' + hi + '% of the free SOL in the wallet.' : ''; return; }
+  const free = Math.max(0, S.balanceSol - v('reserveSol')), cap = v('maxBuySol') || Infinity;
+  const a = Math.max(S.minBuySol, Math.min(cap, free * lo / 100)), b = Math.max(S.minBuySol, Math.min(cap, free * hi / 100));
+  $('est').textContent = free < S.minBuySol + S.txCostSol ? 'The wallet has ' + free.toFixed(3) + ' SOL free: not enough for a buy yet.'
+    : 'With ' + free.toFixed(3) + ' SOL free, each buy is about ' + a.toFixed(3) + '–' + b.toFixed(3) + ' SOL. As the wallet grows or shrinks, so do the buys.';
 }
 
 async function refresh(fillForm) {

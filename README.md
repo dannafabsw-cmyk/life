@@ -16,14 +16,16 @@ Every `CYCLE_MINUTES` (default 10):
 2. Reads every coin from Heartbeat's own list (`https://hrtbt.fun/api/coins`), so new Heartbeat
    launches are picked up without you touching anything.
 3. Keeps the coins that have their Heartbeat fee lock in place, trade against SOL, and are worth at
-   least `MIN_MCAP_USD`. `$BEAT` and `$LIFELINE` are never bought.
+   least `MIN_MCAP_USD` (default 0, no floor). `$BEAT` and `$LIFELINE` are never bought.
 
 Every `PULSE_SECONDS` (default 30), one beat:
 
-1. Sells back anything that is due: `SELL_BACK_PCT` % (default 60) of a buy made `SELL_AFTER_BEATS`
-   beats ago (default 3). The rest of that buy stays in the wallet.
-2. Buys `PULSE_BUY_SOL` (default 0.02) of the next coin in line, going round them biggest market cap
-   first. If the wallet doesn't have that much above `RESERVE_SOL`, it waits for more fees.
+1. Sells back anything that is due. The rest of that buy stays in the wallet.
+2. Buys the next of the `MAX_COINS` (default 10) biggest Heartbeat coins, going round them biggest first.
+   Each buy is a random `BUY_PCT_MIN`-`BUY_PCT_MAX` % (default 2-6%) of the SOL above `RESERVE_SOL`,
+   capped at `MAX_BUY_SOL` (default 0.5) and never under 0.005 SOL. If the wallet can't cover that, it
+   waits for more fees. Its sell-back is a random `SELL_BACK_MIN`-`SELL_BACK_MAX` % (default 40-80%),
+   due a random `SELL_AFTER_MIN`-`SELL_AFTER_MAX` beats later (default 1-4).
 
 The site and its live `data.json` are served on `PORT`. Pages: `/`, `/how`, `/coins`, `/trades`.
 

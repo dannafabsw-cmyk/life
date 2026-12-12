@@ -14,6 +14,7 @@ export function fromHeartbeat(c) {
     name: String((c && c.name) || ''),
     image: typeof (c && c.image) === 'string' && /^https:\/\//.test(c.image) ? c.image : '',
     marketCap: price * supply * quoteUsd,
+    quoteUsd,                    // USD price of the quote asset (the SOL price for SOL-paired coins)
     price,                       // in the quote asset (SOL unless `quote` says otherwise)
     quote: c && c.quote && c.quote.symbol ? String(c.quote.symbol) : 'SOL',
     locked: Boolean(c && c.lock === 'locked'),
@@ -49,9 +50,35 @@ export function buildPlan({ coins, budgetSol, minMcapUsd, minBuySol, maxBuySol, 
 }
 
 // ---------- pulse ----------
-// Coins that get traded, biggest market cap first.
+// Coins that get traded: the `maxCoins` biggest by market cap that pass the rules, biggest first.
 export function eligible(coins, rules) {
-  return coins.filter((c) => status(c, rules) === 'ok').sort((a, b) => b.marketCap - a.marketCap);
+  const ok = coins.filter((c) => status(c, rules) === 'ok').sort((a, b) => b.marketCap - a.marketCap);
+  return rules.maxCoins > 0 ? ok.slice(0, rules.maxCoins) : ok;
+}
+
+// Every coin's status, where 'ok' now also means "in the top maxCoins". The rest of the passing coins are 'not-top'.
+export function statuses(coins, rules) {
+  const top = new Set(eligible(coins, rules).map((c) => c.mint));
+  return coins.map((c) => {
+    const s = status(c, rules);
+    return { ...c, status: s === 'ok' && !top.has(c.mint) ? 'not-top' : s };
+  });
+}
+
+// A number picked at random between lo and hi (either order). `rand` is Math.random unless a test passes its own.
+export function between(lo, hi, rand = Math.random) {
+  const a = Math.min(lo, hi), b = Math.max(lo, hi);
+  return a + (b - a) * rand();
+}
+
+// How much SOL the next buy uses: a random share (pctMin..pctMax %) of the free SOL, at most maxSol,
+// at least minSol. 0 means wait: there isn't enough for a buy of minSol plus its costs.
+export function buySize({ freeSol, pctMin, pctMax, maxSol, minSol, costSol = 0, rand = Math.random }) {
+  if (!(freeSol - costSol >= minSol)) return 0;
+  let sol = freeSol * between(pctMin, pctMax, rand) / 100;
+  sol = Math.min(sol, maxSol, freeSol - costSol);
+  sol = Math.max(sol, minSol);
+  return Math.floor(sol * 1e4) / 1e4;
 }
 
 // The next coin in the rotation after `lastMint`. Starts again from the biggest when

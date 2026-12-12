@@ -11,8 +11,8 @@ import crypto from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import bs58 from 'bs58';
 import { Connection, Keypair, PublicKey, VersionedTransaction, LAMPORTS_PER_SOL } from '@solana/web3.js';
-import { fromHeartbeat, status, eligible, nextCoin, sellBackAmount } from './plan.mjs';
-import { RULES, cleanSettings } from './settings.mjs';
+import { fromHeartbeat, statuses, eligible, nextCoin, sellBackAmount, between, buySize } from './plan.mjs';
+import { RULES, cleanSettings, checkRanges } from './settings.mjs';
 
 const ROOT = path.dirname(fileURLToPath(import.meta.url));
 
@@ -48,6 +48,8 @@ const PRIORITY_FEE_SOL = Number(env('PRIORITY_FEE_SOL', '0.0001')) || 0.0001;
 const PORT = Number(env('PORT', '3000')) || 3000;
 const DATA_DIR = path.resolve(ROOT, env('DATA_DIR', 'data'));
 const TX_COST_SOL = 0.003; // kept free on top of each buy for PumpPortal's fee, network and priority fees
+const MIN_BUY_SOL = 0.005; // smaller buys would lose most of themselves to fees
+const DRY_RUN_WALLET_SOL = 1; // what test mode pretends the wallet holds when it can't read the real balance
 
 function loadWallet() {
   const raw = env('PRIVATE_KEY');
@@ -73,6 +75,7 @@ const STATE_FILE = path.join(DATA_DIR, 'state.json');
 const state = {
   totals: { solBought: 0, solSold: 0, buys: 0, sells: 0, feesClaimedSol: 0, feeTokensSold: 0, cycles: 0 },
   perCoin: {}, trades: [], pending: [], lastMint: null, market: [], settings: {},
+  history: [],   // one entry per minute with a trade in it: [minute start, SOL bought, SOL sold]. Feeds the site's chart.
   updatedAt: null, nextCycleAt: null, nextBeatAt: null,
 };
 if (fs.existsSync(STATE_FILE)) {
@@ -84,6 +87,14 @@ if (fs.existsSync(STATE_FILE)) {
   for (const pc of Object.values(state.perCoin)) { pc.solSold ??= 0; pc.sells ??= 0; pc.lastTradeAt ??= pc.lastBuyAt ?? null; }
   delete state.buys; delete state.totals.solSpent; delete state.totals.burns;
   state.settings ||= {};
+  if (!Array.isArray(state.history)) state.history = [];
+  if (!state.history.length) for (const t of [...state.trades].reverse()) if (t.side === 'buy' || t.side === 'sell') addHistory(t.ts, t.side, t.sol);
+}
+function addHistory(ts, side, sol) {
+  const m = Math.floor(ts / 60000) * 60000, last = state.history[state.history.length - 1];
+  const row = last && last[0] === m ? last : (state.history.push([m, 0, 0]), state.history[state.history.length - 1]);
+  row[side === 'buy' ? 1 : 2] = Math.round((row[side === 'buy' ? 1 : 2] + sol) * 1e6) / 1e6;
+  if (state.history.length > 1440) state.history.splice(0, state.history.length - 1440);
 }
 function saveState() {
   const tmp = STATE_FILE + '.tmp';
@@ -95,18 +106,21 @@ function saveState() {
 // Start from the environment variables; anything saved in the admin panel wins and survives restarts.
 const ENV_SETTINGS = cleanSettings({
   dryRun: bool('DRY_RUN', true), paused: false,
-  minMcapUsd: env('MIN_MCAP_USD', '10000'), cycleMinutes: env('CYCLE_MINUTES', '10'),
-  pulseSeconds: env('PULSE_SECONDS', '30'), pulseBuySol: env('PULSE_BUY_SOL', '0.02'),
-  sellBackPct: env('SELL_BACK_PCT', '60'), sellAfterBeats: env('SELL_AFTER_BEATS', '3'),
+  maxCoins: env('MAX_COINS', '10'), minMcapUsd: env('MIN_MCAP_USD', '0'), cycleMinutes: env('CYCLE_MINUTES', '10'),
+  pulseSeconds: env('PULSE_SECONDS', '30'),
+  buyPctMin: env('BUY_PCT_MIN', '2'), buyPctMax: env('BUY_PCT_MAX', '6'), maxBuySol: env('MAX_BUY_SOL', '0.5'),
+  sellBackMin: env('SELL_BACK_MIN', '40'), sellBackMax: env('SELL_BACK_MAX', '80'),
+  sellAfterMin: env('SELL_AFTER_MIN', '1'), sellAfterMax: env('SELL_AFTER_MAX', '4'),
   reserveSol: env('RESERVE_SOL', '0.05'), slippagePct: env('SLIPPAGE_PCT', '15'),
   claimFees: bool('CLAIM_FEES', true), lifelineMint: env('LIFELINE_MINT'), xUrl: env('X_URL'),
 }, { strict: true, source: 'environment variable' }).values;
 const cfg = { ...ENV_SETTINGS, ...cleanSettings(state.settings).values };
+if (checkRanges(cfg).length) throw new Error(checkRanges(cfg).join(' '));
 if (!cfg.dryRun && !canGoLive()) {
   cfg.dryRun = true;
   log('LIVE was asked for but PRIVATE_KEY or RPC_URL is missing, so this run is a DRY RUN.');
 }
-const rules = () => ({ minMcapUsd: cfg.minMcapUsd, exclude: [...EXCLUDE_EXTRA, ...(cfg.lifelineMint ? [cfg.lifelineMint] : [])], includeMain: false });   // $BEAT itself is never bought: it is the fee token, and all of it in the wallet gets sold
+const rules = () => ({ maxCoins: cfg.maxCoins, minMcapUsd: cfg.minMcapUsd, exclude: [...EXCLUDE_EXTRA, ...(cfg.lifelineMint ? [cfg.lifelineMint] : [])], includeMain: false });   // $BEAT itself is never bought: it is the fee token, and all of it in the wallet gets sold
 
 // ---------- coin list ----------
 // Read every cycle from Heartbeat itself, so new launches are picked up on their own.
@@ -215,6 +229,7 @@ function record(side, coin, sol, tokens, sig) {
   if (side === 'buy') { pc.solBought += sol; pc.buys += 1; state.totals.solBought += sol; state.totals.buys += 1; }
   else { pc.solSold += sol; pc.sells += 1; state.totals.solSold += sol; state.totals.sells += 1; }
   pc.lastTradeAt = entry.ts;
+  addHistory(entry.ts, side, sol);
   saveState();
 }
 
@@ -222,11 +237,11 @@ function record(side, coin, sol, tokens, sig) {
 async function cycle({ claim = true } = {}) {
   const coins = await loadCoins();
   const r = rules();
-  state.market = coins.map((c) => ({ ...c, status: status(c, r) }));
+  state.market = statuses(coins, r);
   if (claim && !cfg.dryRun && !cfg.paused && cfg.claimFees) await claimFees();
   if (claim && !cfg.paused) await convertFees();
-  const ok = state.market.filter((c) => c.status === 'ok');
-  log(`${coins.length} Heartbeat coins, ${ok.length} get traded: ${ok.map((c) => c.symbol).join(', ') || 'none'}${cfg.dryRun ? ' (dry run, nothing is sent)' : ''}`);
+  const ok = eligible(state.market, r);
+  log(`${coins.length} Heartbeat coins, top ${ok.length} get traded: ${ok.map((c) => c.symbol).join(', ') || 'none'}${cfg.dryRun ? ' (dry run, nothing is sent)' : ''}`);
   if (!cfg.dryRun) state.totals.cycles += 1;
 }
 
@@ -237,7 +252,7 @@ async function beat() {
   // 1. sell back what's due (part of an earlier buy; the rest stays in the wallet)
   for (const p of state.pending.filter((x) => x.dueAt <= now).slice(0, 2)) {
     const drop = () => state.pending.splice(state.pending.indexOf(p), 1);
-    if (!(p.tokens > 0)) { if (cfg.dryRun) log(`  would sell back ${cfg.sellBackPct}% of the earlier ${p.symbol} buy`); drop(); continue; }
+    if (!(p.tokens > 0)) { if (cfg.dryRun) log(`  would sell back ${p.pct}% of the earlier ${p.symbol} buy`); drop(); continue; }
     if (cfg.dryRun) continue; // a real sell-back from live mode waits until the bot is live again
     try {
       const have = await tokenBalance(p.mint);
@@ -257,33 +272,40 @@ async function beat() {
     }
   }
 
-  // 2. buy the next coin in line
+  // 2. buy the next coin in line: a random share of the wallet, and a random share of it sold back at a random later beat
   const coin = nextCoin(eligible(state.market, rules()), state.lastMint);
   if (!coin) return;
-  const dueAt = now + cfg.sellAfterBeats * cfg.pulseSeconds * 1000;
-  if (cfg.dryRun) {
-    log(`  would buy ${cfg.pulseBuySol} SOL of ${coin.symbol} and sell back ${cfg.sellBackPct}% of it ${cfg.sellAfterBeats} beats later`);
-    state.lastMint = coin.mint;
-    if (cfg.sellBackPct > 0) state.pending.push({ mint: coin.mint, symbol: coin.symbol, image: coin.image, tokens: 0, dueAt });
+  const pct = Math.round(between(cfg.sellBackMin, cfg.sellBackMax));
+  const dueAt = now + Math.round(between(cfg.sellAfterMin, cfg.sellAfterMax)) * cfg.pulseSeconds * 1000;
+  const beatsLater = Math.round((dueAt - now) / (cfg.pulseSeconds * 1000));
+  const live = !cfg.dryRun;
+  let walletSol = DRY_RUN_WALLET_SOL;
+  if (wallet && conn) { try { walletSol = await solBalance(); } catch (e) { if (live) throw e; } }
+  const freeSol = walletSol - cfg.reserveSol;
+  const sol = buySize({ freeSol, pctMin: cfg.buyPctMin, pctMax: cfg.buyPctMax, maxSol: cfg.maxBuySol, minSol: MIN_BUY_SOL, costSol: TX_COST_SOL });
+  if (!sol) {
+    if (now - lowLogged > 10 * 60000) { log(`  waiting for fees: ${Math.max(0, freeSol).toFixed(4)} SOL free, a buy needs ${(MIN_BUY_SOL + TX_COST_SOL).toFixed(3)}`); lowLogged = now; }
     return;
   }
-  const free = (await solBalance()) - cfg.reserveSol;
-  if (free < cfg.pulseBuySol + TX_COST_SOL) {
-    if (now - lowLogged > 10 * 60000) { log(`  waiting for fees: ${Math.max(0, free).toFixed(4)} SOL free, a buy needs ${(cfg.pulseBuySol + TX_COST_SOL).toFixed(3)}`); lowLogged = now; }
+  const share = (sol / freeSol * 100).toFixed(1);
+  if (!live) {
+    log(`  would buy ${sol} SOL of ${coin.symbol} (${share}% of ${freeSol.toFixed(3)} SOL free) and sell back ${pct}% of it ${beatsLater} beat(s) later`);
+    state.lastMint = coin.mint;
+    if (pct > 0) state.pending.push({ mint: coin.mint, symbol: coin.symbol, image: coin.image, tokens: 0, pct, dueAt });
     return;
   }
   try {
     const before = await tokenBalance(coin.mint);
-    const sig = await portalTx({ action: 'buy', mint: coin.mint, amount: cfg.pulseBuySol, denominatedInSol: 'true', slippage: cfg.slippagePct, priorityFee: PRIORITY_FEE_SOL, pool: 'auto' });
+    const sig = await portalTx({ action: 'buy', mint: coin.mint, amount: sol, denominatedInSol: 'true', slippage: cfg.slippagePct, priorityFee: PRIORITY_FEE_SOL, pool: 'auto' });
     state.lastMint = coin.mint;
     let after = before;
     for (let i = 0; i < 5 && !(after.amount > before.amount); i++) { await sleep(1200); after = await tokenBalance(coin.mint); } // the RPC can lag a moment behind
     const received = Math.max(0, after.amount - before.amount);
-    record('buy', coin, cfg.pulseBuySol, received, sig);
-    const back = sellBackAmount(received, cfg.sellBackPct, after.decimals);
-    if (back > 0) state.pending.push({ mint: coin.mint, symbol: coin.symbol, image: coin.image, tokens: back, decimals: after.decimals, dueAt });
+    record('buy', coin, sol, received, sig);
+    const back = sellBackAmount(received, pct, after.decimals);
+    if (back > 0) state.pending.push({ mint: coin.mint, symbol: coin.symbol, image: coin.image, tokens: back, pct, decimals: after.decimals, dueAt });
     saveState();
-    log(`  bought ${cfg.pulseBuySol} SOL of ${coin.symbol} (${received} tokens), selling back ${back} later: ${sig}`);
+    log(`  bought ${sol} SOL of ${coin.symbol} (${share}% of the wallet, ${received} tokens), selling back ${pct}% (${back}) ${beatsLater} beat(s) later: ${sig}`);
   } catch (e) {
     state.lastMint = coin.mint; // move on, so one broken coin doesn't block the rest
     log(`  buy of ${coin.symbol} failed: ${e.message}`);
@@ -293,20 +315,32 @@ async function beat() {
 // ---------- public site data ----------
 function publicData() {
   const next = nextCoin(eligible(state.market, rules()), state.lastMint);
+  // each coin's last 40 Lifeline trades, oldest first: + is SOL bought, - is SOL sold. Feeds the small charts on the coins page.
+  const spark = {};
+  for (const t of state.trades) {
+    if (t.side !== 'buy' && t.side !== 'sell') continue;
+    const a = spark[t.mint] || (spark[t.mint] = []);
+    if (a.length < 40) a.unshift(Math.round((t.side === 'buy' ? t.sol : -t.sol) * 1e5) / 1e5);
+  }
+  const solCoin = state.market.find((c) => c.quote === 'SOL' && c.quoteUsd > 0);
   return {
+    solUsd: solCoin ? solCoin.quoteUsd : 0,   // SOL price as Heartbeat's list reports it
+    history: state.history,
     updatedAt: state.updatedAt, nextCycleAt: state.nextCycleAt, nextBeatAt: state.nextBeatAt,
     dryRun: cfg.dryRun, paused: cfg.paused,
     next: next ? { mint: next.mint, symbol: next.symbol } : null,
     feeSymbol: (feeToken() || {}).symbol || 'BEAT',
     config: {
-      minMcapUsd: cfg.minMcapUsd, cycleMinutes: cfg.cycleMinutes, pulseSeconds: cfg.pulseSeconds, pulseBuySol: cfg.pulseBuySol,
-      sellBackPct: cfg.sellBackPct, sellAfterBeats: cfg.sellAfterBeats,
+      maxCoins: cfg.maxCoins, minMcapUsd: cfg.minMcapUsd, cycleMinutes: cfg.cycleMinutes, pulseSeconds: cfg.pulseSeconds,
+      buyPctMin: cfg.buyPctMin, buyPctMax: cfg.buyPctMax, sellBackMin: cfg.sellBackMin, sellBackMax: cfg.sellBackMax,
+      sellAfterMin: cfg.sellAfterMin, sellAfterMax: cfg.sellAfterMax,
       lifelineMint: cfg.lifelineMint, xUrl: cfg.xUrl, wallet: wallet ? wallet.publicKey.toBase58() : '',
     },
     totals: state.totals,
-    coins: state.market.map((c) => ({
+    coins: state.market.filter((c) => c.status === 'ok').map((c) => ({   // coins under the floor are left out entirely
       mint: c.mint, symbol: c.symbol, name: c.name, image: c.image, marketCap: c.marketCap, status: c.status,
       ...(state.perCoin[c.mint] || { solBought: 0, solSold: 0, buys: 0, sells: 0, lastTradeAt: null }),
+      spark: spark[c.mint] || [],
     })),
     trades: state.trades.slice(0, 150),
   };
@@ -361,7 +395,8 @@ async function adminState() {
     wallet: wallet ? wallet.publicKey.toBase58() : '', balanceSol: balCache.sol,
     totals: state.totals, nextBeatAt: state.nextBeatAt, nextCycleAt: state.nextCycleAt,
     tradedCoins: eligible(state.market, rules()).map((c) => c.symbol), trackedCoins: state.market.length,
-    pending: state.pending.filter((p) => p.tokens > 0).map((p) => ({ symbol: p.symbol, tokens: p.tokens, dueAt: p.dueAt, tries: p.tries || 0 })),
+    pending: state.pending.filter((p) => p.tokens > 0).map((p) => ({ symbol: p.symbol, tokens: p.tokens, pct: p.pct ?? null, dueAt: p.dueAt, tries: p.tries || 0 })),
+    minBuySol: MIN_BUY_SOL, txCostSol: TX_COST_SOL,
     logs: LOGS.slice(-120),
   };
 }
@@ -369,6 +404,8 @@ async function adminState() {
 function applySettings(input) {
   const { values, errors } = cleanSettings(input);
   if (errors.length) return { errors };
+  const rangeErrors = checkRanges({ ...cfg, ...values });
+  if (rangeErrors.length) return { errors: rangeErrors };
   if (values.dryRun === false && !canGoLive()) return { errors: ['Going live needs PRIVATE_KEY and RPC_URL set as variables on the server first.'] };
   const wasDry = cfg.dryRun;
   Object.assign(cfg, values);
@@ -381,7 +418,7 @@ function applySettings(input) {
   if (changed.length) log(`ADMIN: saved ${changed.map((k) => k + '=' + values[k]).join(', ')}`);
   if ('pulseSeconds' in values) state.nextBeatAt = Math.min(state.nextBeatAt || Infinity, Date.now() + cfg.pulseSeconds * 1000);
   if ('cycleMinutes' in values) state.nextCycleAt = Math.min(state.nextCycleAt || Infinity, Date.now() + cfg.cycleMinutes * 60000);
-  if ('minMcapUsd' in values || 'lifelineMint' in values) { const r = rules(); state.market = state.market.map((c) => ({ ...c, status: status(c, r) })); }
+  if ('minMcapUsd' in values || 'lifelineMint' in values || 'maxCoins' in values) state.market = statuses(state.market, rules());
   saveState();
   return { errors: [] };
 }
@@ -471,7 +508,7 @@ http.createServer((req, res) => {
 
 // ---------- main loop ----------
 // One loop, so a fee claim and a trade never run at the same moment.
-log(`Lifeline starting. mode=${cfg.dryRun ? 'DRY RUN' : 'LIVE'}${cfg.paused ? ' (paused)' : ''} floor=$${cfg.minMcapUsd} beat=${cfg.pulseSeconds}s buy=${cfg.pulseBuySol} SOL sell-back=${cfg.sellBackPct}% after ${cfg.sellAfterBeats} beats` +
+log(`Lifeline starting. mode=${cfg.dryRun ? 'DRY RUN' : 'LIVE'}${cfg.paused ? ' (paused)' : ''} top ${cfg.maxCoins} coins${cfg.minMcapUsd ? ` over $${cfg.minMcapUsd}` : ''}, beat=${cfg.pulseSeconds}s, buys ${cfg.buyPctMin}-${cfg.buyPctMax}% of the wallet (max ${cfg.maxBuySol} SOL), sell back ${cfg.sellBackMin}-${cfg.sellBackMax}% after ${cfg.sellAfterMin}-${cfg.sellAfterMax} beats` +
   (wallet ? ` wallet=${wallet.publicKey.toBase58()}` : ''));
 state.nextCycleAt = 0; state.nextBeatAt = 0;
 for (;;) {
