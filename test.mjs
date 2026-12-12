@@ -78,15 +78,10 @@ console.log('all plan tests passed');
 
 // ---------- pulse ----------
 {
-  const { eligible, nextCoin, sellBackAmount } = await import('./plan.mjs');
+  const { eligible, sellBackAmount } = await import('./plan.mjs');
   const rules = { minMcapUsd: 10000, exclude: [], includeMain: false };
   const list = eligible(coins, rules);
   assert.deepEqual(list.map((c) => c.mint), ['BIG', 'MM', 'SNOW'], 'pulse list: same rules as buys, biggest first');
-  assert.equal(nextCoin(list, null).mint, 'BIG', 'rotation starts with the biggest');
-  assert.equal(nextCoin(list, 'BIG').mint, 'MM');
-  assert.equal(nextCoin(list, 'SNOW').mint, 'BIG', 'rotation wraps around');
-  assert.equal(nextCoin(list, 'GONE').mint, 'BIG', 'a coin that dropped out restarts the rotation');
-  assert.equal(nextCoin([], 'BIG'), null);
   assert.equal(sellBackAmount(1000, 60, 6), 600);
   assert.equal(sellBackAmount(123.4567891, 60, 6), 74.074073, 'rounded down to the decimals');
   assert.equal(sellBackAmount(0, 60, 6), 0);
@@ -98,8 +93,8 @@ console.log('all plan tests passed');
 // ---------- admin settings ----------
 {
   const { cleanSettings } = await import('./settings.mjs');
-  let r = cleanSettings({ pulseSeconds: '30', buyPctMin: 2, sellBackMax: '80', pulseBuySol: 0.02, dryRun: 'false', paused: true, junk: 1, PRIVATE_KEY: 'x' });
-  assert.deepEqual(r, { values: { dryRun: false, paused: true, pulseSeconds: 30, buyPctMin: 2, sellBackMax: 80 }, errors: [] }, 'known settings only (old ones ignored), strings turned into numbers');
+  let r = cleanSettings({ pulseSeconds: '30', buyPctMin: 2, sellBackMax: '80', pulseBuySol: 0.02, dryRun: 'false', paused: 'true', junk: 1, PRIVATE_KEY: 'x' });
+  assert.deepEqual(r, { values: { paused: true, pulseSeconds: 30, buyPctMin: 2, sellBackMax: 80 }, errors: [] }, 'known settings only (old ones ignored), strings turned into numbers');
   assert.equal(cleanSettings({ pulseSeconds: 1 }).errors.length, 1, 'a beat faster than 5s is refused');
   assert.equal(cleanSettings({ buyPctMax: 80 }).errors.length, 1, 'a buy over 50% of the wallet is refused');
   assert.equal(cleanSettings({ sellBackMax: 101 }).errors.length, 1);
@@ -116,7 +111,7 @@ console.log('all plan tests passed');
 
 // ---------- top coins and random sizing ----------
 {
-  const { eligible, statuses, between, buySize } = await import('./plan.mjs');
+  const { eligible, statuses, between, splitBudget, pickCoins } = await import('./plan.mjs');
   const { checkRanges } = await import('./settings.mjs');
   const many = Array.from({ length: 14 }, (_, i) => coin('C' + i, 'C' + i, 1000 * (i + 1)));
   const r = { minMcapUsd: 0, exclude: [], includeMain: false, maxCoins: 10 };
@@ -131,12 +126,20 @@ console.log('all plan tests passed');
   for (let i = 0; i < 200; i++) { const v = between(40, 80); assert.ok(v >= 40 && v <= 80); }
   assert.equal(between(80, 40, () => 0), 40, 'either order');
   const b = { pctMin: 2, pctMax: 6, maxSol: 0.5, minSol: 0.005, costSol: 0.003 };
-  assert.equal(buySize({ ...b, freeSol: 1, rand: () => 0 }), 0.02, '2% of 1 SOL');
-  assert.equal(buySize({ ...b, freeSol: 1, rand: () => 1 }), 0.06, '6% of 1 SOL');
-  assert.equal(buySize({ ...b, freeSol: 100, rand: () => 1 }), 0.5, 'capped at the largest single buy');
-  assert.equal(buySize({ ...b, freeSol: 0.1, rand: () => 0 }), 0.005, 'never below the smallest buy');
-  assert.equal(buySize({ ...b, freeSol: 0.006 }), 0, 'not enough for a buy and its costs: wait');
-  for (let i = 0; i < 200; i++) { const f = Math.random() * 3; const v = buySize({ ...b, freeSol: f }); assert.ok(v === 0 || (v >= 0.005 && v <= 0.5 && v <= f - 0.003 + 1e-9), 'within limits ' + f + ' ' + v); }
+  assert.deepEqual(splitBudget({ ...b, coins: 1, freeSol: 1, rand: () => 0 }), { count: 1, sol: 0.02 }, 'one coin: 2% of 1 SOL');
+  assert.deepEqual(splitBudget({ ...b, coins: 10, freeSol: 10, rand: () => 0 }), { count: 10, sol: 0.02 }, 'ten coins: 2% of 10 SOL split ten ways');
+  assert.deepEqual(splitBudget({ ...b, coins: 10, freeSol: 10, rand: () => 1 }), { count: 10, sol: 0.06 });
+  assert.deepEqual(splitBudget({ ...b, coins: 10, freeSol: 1000, rand: () => 1 }), { count: 10, sol: 0.5 }, 'each buy capped at the largest single buy');
+  assert.deepEqual(splitBudget({ ...b, coins: 10, freeSol: 1, rand: () => 0 }), { count: 4, sol: 0.005 }, '2% of 1 SOL only covers 4 buys of the minimum size');
+  assert.deepEqual(splitBudget({ ...b, coins: 10, freeSol: 0.1, rand: () => 0 }), { count: 1, sol: 0.005 }, 'a small wallet still makes one minimum buy');
+  assert.deepEqual(splitBudget({ ...b, coins: 10, freeSol: 0.006 }), { count: 0, sol: 0 }, 'not enough for a buy and its costs: wait');
+  assert.deepEqual(splitBudget({ ...b, coins: 0, freeSol: 5 }), { count: 0, sol: 0 });
+  for (let i = 0; i < 300; i++) { const f = Math.random() * 20, n = 1 + Math.floor(Math.random() * 10), r = splitBudget({ ...b, coins: n, freeSol: f });
+    assert.ok(r.count === 0 || (r.count <= n && r.sol >= 0.005 && r.sol <= 0.5 && r.count * (r.sol + 0.003) <= f + 1e-9), 'within limits ' + f + ' ' + JSON.stringify(r)); }
+  const ten = Array.from({ length: 10 }, (_, i) => ({ mint: 'C' + i }));
+  assert.equal(new Set(pickCoins(ten, 10).map((c) => c.mint)).size, 10, 'all ten, no repeats');
+  assert.equal(new Set(pickCoins(ten, 4).map((c) => c.mint)).size, 4, 'four different coins');
+  assert.equal(pickCoins(ten, 25).length, 10); assert.equal(pickCoins([], 3).length, 0);
   assert.deepEqual(checkRanges({ buyPctMin: 2, buyPctMax: 6, sellBackMin: 40, sellBackMax: 80, sellAfterMin: 1, sellAfterMax: 4 }), []);
   assert.equal(checkRanges({ buyPctMin: 7, buyPctMax: 6, sellBackMin: 40, sellBackMax: 80, sellAfterMin: 1, sellAfterMax: 4 }).length, 1);
   console.log('all top-coin and sizing tests passed');

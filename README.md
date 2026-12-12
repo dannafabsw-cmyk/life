@@ -1,8 +1,9 @@
 # Lifeline
 
-$LIFELINE creator fees keep Heartbeat coins trading. On every beat Lifeline buys one of the biggest
-Heartbeat coins, picked at random. A few beats later it sells part of that buy back and keeps the rest, so every coin
-ends up with more bought than sold. Nothing is burned. Every buy and every sell is listed on the site.
+$LIFELINE creator fees keep Heartbeat coins trading. On every beat Lifeline buys the biggest Heartbeat
+coins, all at once. A few beats later it sells part of each buy back and keeps the rest, so every coin
+ends up with more bought than sold. Then it does it again. Nothing is burned. Every buy and every sell
+is listed on the site.
 
 $LIFELINE is paired with $BEAT, so its creator fees arrive in $BEAT. The bot sells that $BEAT for SOL
 and trades with the SOL.
@@ -18,14 +19,18 @@ Every `CYCLE_MINUTES` (default 10):
 3. Keeps the coins that have their Heartbeat fee lock in place, trade against SOL, and are worth at
    least `MIN_MCAP_USD` (default 0, no floor). `$BEAT` and `$LIFELINE` are never bought.
 
-Every `PULSE_SECONDS` (default 15), one beat:
+Every `PULSE_SECONDS` (default 10), one beat:
 
-1. Sells back anything that is due. The rest of that buy stays in the wallet.
-2. Buys one of the `MAX_COINS` (default 10) biggest Heartbeat coins, picked at random.
-   Each buy is a random `BUY_PCT_MIN`-`BUY_PCT_MAX` % (default 2-6%) of the SOL above `RESERVE_SOL`,
-   capped at `MAX_BUY_SOL` (default 0.5) and never under 0.005 SOL. If the wallet can't cover that, it
-   waits for more fees. Its sell-back is a random `SELL_BACK_MIN`-`SELL_BACK_MAX` % (default 40-80%),
-   due a random `SELL_AFTER_MIN`-`SELL_AFTER_MAX` beats later (default 1-4).
+1. Sells back anything that is due, one sell per coin, all at the same time. The rest stays in the wallet.
+2. Buys `COINS_PER_BEAT` (default 10) of the `MAX_COINS` (default 10) biggest Heartbeat coins, all at
+   the same time. With both at 10 that is every coin on every beat; a lower `COINS_PER_BEAT` picks that
+   many at random. The beat uses a random `BUY_PCT_MIN`-`BUY_PCT_MAX` % (default 2-6%) of the SOL above
+   `RESERVE_SOL`, split equally. No buy is over `MAX_BUY_SOL` (default 0.5) or under 0.005 SOL: when the
+   share is too small for every coin, fewer coins are bought that beat. Each buy's sell-back is a random
+   `SELL_BACK_MIN`-`SELL_BACK_MAX` % (default 40-80%), due a random `SELL_AFTER_MIN`-`SELL_AFTER_MAX`
+   beats later (default 1-4).
+
+A trade that was sent but could not be confirmed is never sent a second time.
 
 The site and its live `data.json` are served on `PORT`. Pages: `/`, `/how`, `/coins`, `/trades`.
 
@@ -33,7 +38,7 @@ The site and its live `data.json` are served on `PORT`. Pages: `/`, `/how`, `/co
 
 Set `ADMIN_PASSWORD` and open `/admin`. To keep the panel off the public domain, also set `ADMIN_HOST` to
 another domain of the same service (for example the `*.up.railway.app` one): the panel then opens at
-the root of that domain, and `/admin` answers "Not found" on every other domain. From there you can switch between test mode and live, pause,
+the root of that domain, and `/admin` answers "Not found" on every other domain. From there you can turn trading on and off,
 change the pulse settings, set the $LIFELINE contract address and X link, claim fees now, and read the
 bot's log. Settings saved there are kept in `DATA_DIR` and win over the environment variables.
 The wallet key and RPC are only ever set as environment variables; the panel just shows whether
@@ -51,31 +56,24 @@ loses roughly 3-4% of what it moves. Faster beats and smaller buys spend more of
 
 ```
 npm install
-cp .env.example .env      # fill in RPC_URL and the settings you want
-npm test                  # checks the buy logic against real Heartbeat records
-npm start                 # starts in DRY RUN: prints the buys it would make, sends nothing
+cp .env.example .env      # fill in RPC_URL, PRIVATE_KEY and ADMIN_PASSWORD
+npm test                  # checks the trading rules
+npm start                 # starts with trading OFF: nothing is sent
 ```
 
-Open http://localhost:3000 for the site. A dry run prints the beats it would make, for example:
+Open http://localhost:3000 for the site and http://localhost:3000/admin for the panel. Trading starts
+when you press "Turn trading on" there, and stays on after restarts.
 
-```
-107 Heartbeat coins, 2 get traded: MM, SNOWBALL (dry run, nothing is sent)
-  would buy 0.02 SOL of MM and sell back 60% of it 3 beats later
-  would buy 0.02 SOL of SNOWBALL and sell back 60% of it 3 beats later
-  would sell back 60% of the earlier MM buy
-```
-
-When the dry run prints the buys you expect, set `PRIVATE_KEY` and `RPC_URL` as variables, then press
-Go live in the admin panel.
-
-## Before going live
+## Before turning trading on
 
 - **Use a dedicated wallet.** Make it the wallet that receives $LIFELINE creator fees and keep
   nothing else in it. The bot trades with everything above `RESERVE_SOL`, and sells back part of the
   coins it buys.
-- **Start small.** The first live beats are the first time the claim, buy and sell calls run against
-  mainnet. Start with a small balance, watch a few buys and their sell-backs on Solscan, then raise
-  the limits.
+- **Start small.** The first beats are the first time the claim, buy and sell calls run against
+  mainnet. Start with a small balance and watch a few beats and their sell-backs on Solscan.
+- **It trades a lot.** Ten buys and up to ten sells every 10 seconds is around 100 transactions a
+  minute. Each buy plus its sell-back loses roughly 3-4% to fees, and your RPC plan has to handle
+  the request rate. Fewer coins per beat or a slower beat cost less.
 - **The floor decides how many coins get traded.** At $10K only 2 Heartbeat coins qualified on
   Dec 12, 2026. At $5K it was 4.
 - Trades are built by PumpPortal's local trade API (0.5% fee per trade), signed on your machine and

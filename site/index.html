@@ -178,7 +178,7 @@ footer{border-top:1px solid var(--line);margin-top:auto}
     </div>
     <div class="beat">
       <span class="label">Next beat</span>
-      <b class="num" id="nextBeat">15<i>.0</i><small>s</small></b>
+      <b class="num" id="nextBeat">10<i>.0</i><small>s</small></b>
       <div class="segs" id="segs" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
     </div>
   </div>
@@ -218,25 +218,25 @@ footer{border-top:1px solid var(--line);margin-top:auto}
 <!-- how it works -->
 <section class="wrap page" data-page="how">
   <h1 class="pt">How it works</h1>
-  <p class="ps" id="howLede">$LIFELINE's creator fees keep the 10 biggest Heartbeat coins trading.</p>
+  <p class="ps" id="howLede">$LIFELINE's creator fees keep the 10 biggest Heartbeat coins trading. It buys them, sells part back, and does it again every 10 seconds.</p>
   <ol class="steps">
     <li class="step"><span class="n">01</span><svg viewBox="0 0 44 30" aria-hidden="true"><rect x="2" y="12" width="6" height="6" rx="3"/><rect x="12" y="12" width="6" height="6" rx="3"/><rect x="22" y="12" width="6" height="6" rx="3"/><rect x="32" y="12" width="6" height="6" rx="3"/></svg><h3>People trade $LIFELINE</h3><p id="step1">$LIFELINE is paired with $BEAT, Heartbeat's own coin, so trading it supports Heartbeat too. Every trade pays a small creator fee.</p></li>
     <li class="step"><span class="n">02</span><svg viewBox="0 0 44 30" aria-hidden="true"><rect x="2" y="12" width="6" height="6" rx="3"/><rect x="12" y="8" width="6" height="14" rx="3"/><rect x="22" y="4" width="6" height="22" rx="3"/><rect x="32" y="8" width="6" height="14" rx="3"/></svg><h3>Lifeline claims the fees</h3><p id="step2">Every 10 minutes Lifeline claims the fees and turns them into SOL. That SOL is the only money it ever trades with.</p></li>
-    <li class="step"><span class="n">03</span><svg viewBox="0 0 44 30" aria-hidden="true"><rect x="2" y="12" width="6" height="6" rx="3"/><rect x="12" y="12" width="6" height="10" rx="3"/><rect x="22" y="1" width="6" height="21" rx="3"/><rect x="32" y="12" width="6" height="17" rx="3"/></svg><h3>A random coin gets bought every beat</h3><p id="step3">Every 15 seconds Lifeline buys one of the 10 biggest Heartbeat coins, picked at random. Each buy is a random 2–6% of the SOL in the wallet.</p></li>
-    <li class="step"><span class="n">04</span><svg viewBox="0 0 44 30" aria-hidden="true"><rect x="2" y="4" width="6" height="22" rx="3"/><rect x="12" y="8" width="6" height="14" rx="3"/><rect x="22" y="12" width="6" height="6" rx="3" opacity=".35"/><rect x="32" y="12" width="6" height="6" rx="3" opacity=".35"/></svg><h3>Part of it is sold back</h3><p id="step4">A random 1–4 beats later it sells a random 40–80% of that buy back and keeps the rest, so every coin ends up with more bought than sold.</p></li>
+    <li class="step"><span class="n">03</span><svg viewBox="0 0 44 30" aria-hidden="true"><rect x="2" y="12" width="6" height="6" rx="3"/><rect x="12" y="12" width="6" height="10" rx="3"/><rect x="22" y="1" width="6" height="21" rx="3"/><rect x="32" y="12" width="6" height="17" rx="3"/></svg><h3 id="step3h">Every coin gets bought on every beat</h3><p id="step3">Every 10 seconds Lifeline buys all 10 of the biggest Heartbeat coins at once. Each beat uses a random 2–6% of the SOL in the wallet, split equally between them.</p></li>
+    <li class="step"><span class="n">04</span><svg viewBox="0 0 44 30" aria-hidden="true"><rect x="2" y="4" width="6" height="22" rx="3"/><rect x="12" y="8" width="6" height="14" rx="3"/><rect x="22" y="12" width="6" height="6" rx="3" opacity=".35"/><rect x="32" y="12" width="6" height="6" rx="3" opacity=".35"/></svg><h3>Part is sold back, then it repeats</h3><p id="step4">A random 1–4 beats later it sells a random 40–80% of each buy back and keeps the rest. Then it does the same on the next beat, over and over, for as long as fees keep coming in.</p></li>
   </ol>
   <div class="spec" aria-label="Current settings">
-    <div><span class="label">A beat every</span><b class="num" id="spBeat">15<small>s</small></b></div>
-    <div><span class="label">Each buy</span><b class="num" id="spBuy">2–6<small>%</small></b><span class="sub">of the SOL in the wallet, chosen at random</span></div>
+    <div><span class="label">A beat every</span><b class="num" id="spBeat">10<small>s</small></b></div>
+    <div><span class="label">Each beat uses</span><b class="num" id="spBuy">2–6<small>%</small></b><span class="sub">of the SOL in the wallet, split between the coins</span></div>
     <div><span class="label">Sold back</span><b class="num" id="spBack">40–80<small>%</small></b><span class="sub" id="spBackSub">1–4 beats after the buy, chosen at random</span></div>
-    <div><span class="label">Coins traded</span><b class="num" id="spCoins">Top 10</b><span class="sub" id="spCoinsSub">Heartbeat coins by market cap, one picked at random each beat</span></div>
+    <div><span class="label">Coins traded</span><b class="num" id="spCoins">Top 10</b><span class="sub" id="spCoinsSub">Heartbeat coins by market cap, all bought on every beat</span></div>
   </div>
 </section>
 
 <!-- coins -->
 <section class="wrap page" data-page="coins">
   <h1 class="pt">Coins on Lifeline</h1>
-  <p class="ps" id="coinsLede">The 10 biggest Heartbeat coins by market cap. Every beat, Lifeline buys one of them at random. Each chart shows Lifeline's own trades on that coin: buys above the line, sells below.</p>
+  <p class="ps" id="coinsLede">The 10 biggest Heartbeat coins by market cap. Every beat, Lifeline buys all of them at once. Each chart shows Lifeline's own trades on that coin: buys above the line, sells below.</p>
   <div class="cards" id="cards"></div>
 </section>
 
@@ -302,9 +302,9 @@ function kick() { const m = $('logo'); m.classList.add('kick'); setTimeout(() =>
 
 // Shown until the bot's live data.json answers. Real coins and market caps read from
 // hrtbt.fun/api/coins on Dec 12, 2026. No trades or totals are made up.
-const SNAPSHOT = { snapshot: true, dryRun: false, updatedAt: null, nextCycleAt: null, nextBeatAt: null, next: null,
+const SNAPSHOT = { snapshot: true, paused: false, updatedAt: null, nextCycleAt: null, nextBeatAt: null, next: null,
   feeSymbol: 'BEAT', solUsd: 0, history: [],
-  config: { maxCoins: 10, minMcapUsd: 0, cycleMinutes: 10, pulseSeconds: 15, buyPctMin: 2, buyPctMax: 6, sellBackMin: 40, sellBackMax: 80, sellAfterMin: 1, sellAfterMax: 4, lifelineMint: '', xUrl: '', wallet: '' },
+  config: { maxCoins: 10, coinsPerBeat: 10, minMcapUsd: 0, cycleMinutes: 10, pulseSeconds: 10, buyPctMin: 2, buyPctMax: 6, sellBackMin: 40, sellBackMax: 80, sellAfterMin: 1, sellAfterMax: 4, lifelineMint: '', xUrl: '', wallet: '' },
   totals: { solBought: 0, solSold: 0, buys: 0, sells: 0, feesClaimedSol: 0, cycles: 0 }, trades: [],
   coins: [["AnXu9xA4ShbGrPAUoKx4ic91J7hTUxiRcB717chUpump","MM","Market Maker",24225],["5HnWfbLFUoNcY7SZsWyrqTMRgZf9ATNUP1GyonuZpump","SNOWBALL","Snowball",13703],["AZe5XrrchHbaRAaD3wCsjJkpFyWk5ZWofcyHQgM4SNwH","SCAT","Snowfall Cat",6960],["5GmdzLSjooL2e4yTrnzMHSbARwuE4WkWHhtQ5jom6ZkX","HCAT","Heartbeat Cat",5317],["Avdi2yk9D4DxdsRQp3Bgz9jNmTtsM1GUmy4Uq8et5xFn","BURN","Burn",3679],["2j8GLxJ9JkcnwWaf8d1zwbRvov861fEM8sQ83zg4cmQc","SINU","Snowfall Inu",3265],["A7VcJ7QEdMntYgPkHQP99KzpbuMB86LWLHuXQR4Vpump","RATE","Heart Rate",3045],["6ez9muL4rXk3PFQojakdS1Xc2zwbeLwBR8bjkWhkpump","VCAT","Volume Cat",2857],["FqM7eu1JtRWFDUPaCjRV22kipvREQVQGqtyaPXnzpump","ILY","There Is No Meme, I Love You",2771],["B6eFR6k3DFNoP3JvjiwAX6PSGhSFPdQWvVqJhb3jU6kf","HINU","Heartbeat Inu",2518],["4AWy9fcx4CddJJw59zzUhQbMKbsqLxqumj1jw5TjAFCD","FAUCAT","Faucat",2488],["5GaSXPQ6NL6P5doVRsTGY9QCc9Wthbr12D4rpsgEWwvj","LIQUITITTY","liquititty",2216]]
     .slice(0, 10).map(([mint, symbol, name, marketCap]) => ({ mint, symbol, name, image: '', marketCap, status: 'ok', solBought: 0, solSold: 0, buys: 0, sells: 0, lastTradeAt: null, spark: [] })) };
@@ -313,7 +313,7 @@ let data = null, lastSeen = null, filt = 'all';
 function render(d) {
   data = d;
   const cfg = d.config || {}, t = d.totals || {};
-  const floor = floorUsd(cfg.minMcapUsd || 0), mins = cfg.cycleMinutes || 10, secs = cfg.pulseSeconds || 15, topN = cfg.maxCoins || 10;
+  const floor = floorUsd(cfg.minMcapUsd || 0), mins = cfg.cycleMinutes || 10, secs = cfg.pulseSeconds || 10, topN = cfg.maxCoins || 10, perBeat = Math.min(cfg.coinsPerBeat || topN, topN), all = perBeat >= topN;
   const range = (a, b) => (a === b ? String(a) : a + '–' + b), pr = (n) => +Number(n).toFixed(1);
   const buyR = range(pr(cfg.buyPctMin ?? 2), pr(cfg.buyPctMax ?? 6)), backR = range(cfg.sellBackMin ?? 40, cfg.sellBackMax ?? 80), afterR = range(cfg.sellAfterMin ?? 1, cfg.sellAfterMax ?? 4);
   const which = 'the ' + topN + ' biggest Heartbeat coins' + (cfg.minMcapUsd > 0 ? ' worth ' + floor + ' or more' : '');
@@ -321,11 +321,10 @@ function render(d) {
   const on = coins.filter((c) => c.status === 'ok').sort((a, b) => b.marketCap - a.marketCap);
 
   // status
-  const live = !d.snapshot && !d.dryRun && !d.paused;
+  const live = !d.snapshot && !d.paused;
   $('status').classList.toggle('live', live);
-  $('statusText').textContent = d.snapshot ? 'Preview · bot not connected yet' : d.dryRun ? 'Test mode · no trades are sent' : d.paused ? 'Paused' : 'Live · a trade every ' + secs + 's';
-  $('preview').hidden = !d.snapshot;
-  $('preview').textContent = d.snapshot ? 'Coins and market caps are a snapshot of Heartbeat from Dec 12, 2026. Live numbers show up once the bot is running.' : '';
+  $('statusText').textContent = d.snapshot ? 'Connecting' : d.paused ? 'Paused' : 'Live · ' + (all ? 'all ' + perBeat : perBeat) + ' coins every ' + secs + 's';
+  $('preview').hidden = true;
 
   // links that need the coin address
   const mint = cfg.lifelineMint;
@@ -369,20 +368,21 @@ function render(d) {
   }
 
   // how it works follows the bot's settings
-  $('howLede').textContent = '$LIFELINE\'s creator fees keep ' + which + ' trading.';
+  $('howLede').textContent = '$LIFELINE\'s creator fees keep ' + which + ' trading. It buys them, sells part back, and does it again every ' + secs + ' seconds.';
   $('step1').textContent = '$LIFELINE is paired with ' + fee + ', Heartbeat\'s own coin, so trading it supports Heartbeat too. Every trade pays a small creator fee.';
   $('step2').textContent = 'Every ' + mins + ' minutes Lifeline claims the fees and turns them into SOL. That SOL is the only money it ever trades with.';
-  $('step3').textContent = 'Every ' + secs + ' seconds Lifeline buys one of ' + which + ', picked at random. Each buy is a random ' + buyR + '% of the SOL in the wallet.';
-  $('step4').textContent = 'A random ' + afterR + ' beats later it sells a random ' + backR + '% of that buy back and keeps the rest, so every coin ends up with more bought than sold.';
+  $('step3h').textContent = all ? 'Every coin gets bought on every beat' : perBeat + ' random coin' + (perBeat === 1 ? ' gets' : 's get') + ' bought every beat';
+  $('step3').textContent = 'Every ' + secs + ' seconds Lifeline buys ' + (all ? 'all ' + topN + ' of the biggest Heartbeat coins' + (cfg.minMcapUsd > 0 ? ' worth ' + floor + ' or more' : '') + ' at once' : perBeat + ' of ' + which + ', picked at random') + '. Each beat uses a random ' + buyR + '% of the SOL in the wallet' + (perBeat > 1 ? ', split equally between them.' : '.');
+  $('step4').textContent = 'A random ' + afterR + ' beats later it sells a random ' + backR + '% of each buy back and keeps the rest. Then it does the same on the next beat, over and over, for as long as fees keep coming in.';
   big($('spBeat'), secs, 's', 0);
   $('spBuy').replaceChildren(buyR, el('small', '', '%'));
   $('spBack').replaceChildren(backR, el('small', '', '%'));
   $('spBackSub').textContent = afterR + ' beat' + (afterR === '1' ? '' : 's') + ' after the buy, chosen at random';
   $('spCoins').textContent = 'Top ' + topN;
-  $('spCoinsSub').textContent = 'Heartbeat coins by market cap' + (cfg.minMcapUsd > 0 ? ', worth ' + floor + '+' : '') + ', one picked at random each beat';
+  $('spCoinsSub').textContent = 'Heartbeat coins by market cap' + (cfg.minMcapUsd > 0 ? ', worth ' + floor + '+' : '') + (all ? ', all bought on every beat' : ', ' + perBeat + ' picked at random each beat');
 
   // coins on Lifeline
-  $('coinsLede').textContent = 'The ' + topN + ' biggest Heartbeat coins by market cap' + (cfg.minMcapUsd > 0 ? ' worth ' + floor + ' or more' : '') + '. Every beat, Lifeline buys one of them at random. Each chart shows Lifeline\'s own trades on that coin: buys above the line, sells below.';
+  $('coinsLede').textContent = 'The ' + topN + ' biggest Heartbeat coins by market cap' + (cfg.minMcapUsd > 0 ? ' worth ' + floor + ' or more' : '') + '. Every beat, Lifeline buys ' + (all ? 'all of them at once' : perBeat + ' of them at random') + '. Each chart shows Lifeline\'s own trades on that coin: buys above the line, sells below.';
   const cards = $('cards'); cards.replaceChildren();
   if (!on.length) cards.append(el('p', 'none', 'No Heartbeat coin qualifies right now. Lifeline checks again every ' + mins + ' minutes.'));
   for (const c of on) {
@@ -438,17 +438,22 @@ document.querySelectorAll('.chip[data-f]').forEach((c) => c.addEventListener('cl
 }));
 
 // countdown to the next beat, with the bar filling as it gets closer
+let beatAt = 0, lastPoke = 0;
 function tick() {
   if (!data) return;
-  const secs = (data.config && data.config.pulseSeconds) || 15, at = data.nextBeatAt, segs = $('segs').children;
-  const running = at && !data.snapshot && !data.paused;
-  const left = running ? Math.max(0, (at - Date.now()) / 1000) : secs;
+  const secs = (data.config && data.config.pulseSeconds) || 10, segs = $('segs').children;
+  const running = beatAt && !data.snapshot && !data.paused;
+  if (running && beatAt <= Date.now()) {                       // a beat just happened: start the next count and fetch what it did
+    beatAt += Math.ceil((Date.now() - beatAt + 1) / (secs * 1000)) * secs * 1000;
+    if (Date.now() - lastPoke > 2500) { lastPoke = Date.now(); setTimeout(load, 1200); }
+  }
+  const left = running ? Math.max(0, (beatAt - Date.now()) / 1000) : secs;
   big($('nextBeat'), left, 's', running ? 1 : 0);
   const done = running ? Math.min(1, 1 - left / secs) : 0;
   for (let i = 0; i < segs.length; i++) segs[i].classList.toggle('on', done > 0 && i < Math.ceil(done * segs.length));
 }
 async function load() {
-  try { const r = await fetch('/data.json', { cache: 'no-store' }); if (!r.ok) throw new Error(r.status); render(await r.json()); }
+  try { const r = await fetch('/data.json', { cache: 'no-store' }); if (!r.ok) throw new Error(r.status); const d = await r.json(); if (d.nextBeatAt > Date.now() || !beatAt) beatAt = d.nextBeatAt || 0; render(d); }
   catch (e) { if (!data) render(SNAPSHOT); }
 }
 $('ca').addEventListener('click', async () => {

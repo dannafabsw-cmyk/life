@@ -71,27 +71,30 @@ export function between(lo, hi, rand = Math.random) {
   return a + (b - a) * rand();
 }
 
-// How much SOL the next buy uses: a random share (pctMin..pctMax %) of the free SOL, at most maxSol,
-// at least minSol. 0 means wait: there isn't enough for a buy of minSol plus its costs.
-export function buySize({ freeSol, pctMin, pctMax, maxSol, minSol, costSol = 0, rand = Math.random }) {
-  if (!(freeSol - costSol >= minSol)) return 0;
-  let sol = freeSol * between(pctMin, pctMax, rand) / 100;
-  sol = Math.min(sol, maxSol, freeSol - costSol);
-  sol = Math.max(sol, minSol);
-  return Math.floor(sol * 1e4) / 1e4;
-}
-
-// The next coin in the rotation after `lastMint`. Starts again from the biggest when
-// the last one traded is gone or was the smallest.
-export function nextCoin(list, lastMint) {
-  if (!list.length) return null;
-  const i = list.findIndex((c) => c.mint === lastMint);
-  return list[(i + 1) % list.length];
+// One beat's buys: a random share (pctMin..pctMax %) of the free SOL, split equally across `coins` coins.
+// Returns { count, sol }: how many coins get bought and how much SOL each. No buy is under minSol or over
+// maxSol. If the share is too small to give every coin a buy of minSol, fewer coins are bought this beat.
+// count 0 means wait: there isn't enough for even one buy plus its costs.
+export function splitBudget({ freeSol, pctMin, pctMax, coins, maxSol, minSol, costSol = 0, rand = Math.random }) {
+  if (!(coins > 0) || !(freeSol > 0)) return { count: 0, sol: 0 };
+  const budget = freeSol * between(pctMin, pctMax, rand) / 100;
+  let count = Math.floor(coins), sol = Math.min(maxSol, budget / count);
+  if (sol < minSol) { sol = minSol; count = Math.max(1, Math.min(count, Math.floor(budget / minSol + 1e-9))); }
+  count = Math.min(count, Math.floor(freeSol / (sol + costSol) + 1e-9));   // never more than the wallet can cover
+  if (count <= 0) return { count: 0, sol: 0 };
+  return { count, sol: Math.floor(sol * 1e4) / 1e4 };
 }
 
 // One coin picked at random from the list, every coin equally likely. `rand` is Math.random unless a test passes its own.
 export function pickCoin(list, rand = Math.random) {
   return list.length ? list[Math.min(list.length - 1, Math.floor(rand() * list.length))] : null;
+}
+
+// `n` different coins picked at random from the list (all of them, in random order, if n covers the list).
+export function pickCoins(list, n, rand = Math.random) {
+  const pool = [...list], out = [];
+  while (pool.length && out.length < n) out.push(pool.splice(Math.min(pool.length - 1, Math.floor(rand() * pool.length)), 1)[0]);
+  return out;
 }
 
 // How many tokens to sell back from a buy that received `received` tokens.
