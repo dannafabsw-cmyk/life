@@ -16,7 +16,8 @@ export const RULES = {
   minMcapUsd: { type: 'number', min: 0, max: 1e9, label: 'Market cap floor in USD' },
   cycleMinutes: { type: 'number', min: 1, max: 1440, label: 'Minutes between fee claims' },
   reserveSol: { type: 'number', min: 0, max: 10, label: 'SOL kept in reserve' },
-  slippagePct: { type: 'number', min: 1, max: 50, label: 'Slippage percent' },
+  slippagePct: { type: 'number', min: 1, max: 50, label: 'Sell slippage percent' },
+  buySlippagePct: { type: 'number', min: 1, max: 500, label: 'Buy slippage percent' },
   lifelineMint: { type: 'mint', label: '$LIFELINE contract address' },
   xUrl: { type: 'xurl', label: 'X link' },
 };

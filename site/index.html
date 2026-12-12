@@ -162,7 +162,6 @@ footer{border-top:1px solid var(--line);margin-top:auto}
     <div class="acts">
       <a class="btn hide-s" id="xLink" href="#" hidden>X</a>
       <button class="btn ca hide-s" id="ca" type="button" hidden></button>
-      <a class="btn solid" id="buyTop" href="#" aria-disabled="true">Buy $LIFELINE</a>
     </div>
   </div>
 </header>
@@ -174,10 +173,6 @@ footer{border-top:1px solid var(--line);margin-top:auto}
     <div>
       <span class="pill" id="status"><span class="dot"></span><span id="statusText">Connecting</span></span>
       <h1>A lifeline for every Heartbeat coin.</h1>
-      <div class="cta">
-        <a class="btn solid" id="buyHero" href="#" aria-disabled="true">Buy $LIFELINE</a>
-        <a class="btn" href="/how" data-go>How it works</a>
-      </div>
       <p class="preview" id="preview" hidden></p>
     </div>
     <div class="beat" id="beatBox">
@@ -333,11 +328,6 @@ function render(d) {
 
   // links that need the coin address
   const mint = cfg.lifelineMint;
-  for (const id of ['buyTop', 'buyHero']) {
-    const a = $(id);
-    if (mint) { ext(a, 'https://pump.fun/coin/' + mint); a.removeAttribute('aria-disabled'); a.textContent = 'Buy $LIFELINE'; }
-    else { a.removeAttribute('target'); a.href = '#'; a.setAttribute('aria-disabled', 'true'); a.textContent = id === 'buyHero' ? '$LIFELINE launching soon' : 'Buy $LIFELINE'; }
-  }
   const ca = $('ca'); ca.hidden = !mint;
   if (mint && !ca.dataset.busy) { ca.replaceChildren(el('b', '', '$LIFELINE'), ' ', el('span', '', short(mint))); ca.title = 'Copy contract address'; }
   const x = $('xLink'); x.hidden = !cfg.xUrl; if (cfg.xUrl) ext(x, cfg.xUrl);

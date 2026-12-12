@@ -138,7 +138,7 @@ const ENV_SETTINGS = cleanSettings({
   coinPct: env('COIN_PCT', '3.5'), maxBuySol: env('MAX_BUY_SOL', '0.5'),
   sellBackMin: env('SELL_BACK_MIN', '40'), sellBackMax: env('SELL_BACK_MAX', '80'),
   sellAfterMin: env('SELL_AFTER_MIN', '1'), sellAfterMax: env('SELL_AFTER_MAX', '2'),   // 1-2 beats: every sell-back lands within 25s of its buy
-  reserveSol: env('RESERVE_SOL', '0.05'), slippagePct: env('SLIPPAGE_PCT', '15'),
+  reserveSol: env('RESERVE_SOL', '0.05'), slippagePct: env('SLIPPAGE_PCT', '15'), buySlippagePct: env('BUY_SLIPPAGE_PCT', '100'),
   claimFees: bool('CLAIM_FEES', true), lifelineMint: env('LIFELINE_MINT'), xUrl: env('X_URL'),
 }, { strict: true, source: 'environment variable' }).values;
 // The panel sets only these: the trading switch, the buy size per coin, and the links. The rest is automatic: the defaults above (environment variables can still tune them).
@@ -149,18 +149,28 @@ const cfg = { ...ENV_SETTINGS, ...cleanSettings(state.settings).values };
 if (checkRanges(cfg).length) throw new Error(checkRanges(cfg).join(' '));
 // Trading is on only when the switch is on and the wallet key and RPC are there.
 const off = () => cfg.paused || !canGoLive();
-const rules = () => ({ maxCoins: cfg.maxCoins, minMcapUsd: cfg.minMcapUsd, exclude: [...EXCLUDE_EXTRA, ...(cfg.lifelineMint ? [cfg.lifelineMint] : [])], includeMain: false });   // $BEAT itself is never bought: it is the fee token, and all of it in the wallet gets sold
+// Coins whose buys keep failing on price are left out for a while, and the next biggest coin takes their place.
+const SKIP_MS = 10 * 60000;
+const skipUntil = new Map();
+const skipped = () => { const now = Date.now(); return [...skipUntil].filter(([, t]) => t > now).map(([m]) => m); };
+const rules = () => ({ maxCoins: cfg.maxCoins, minMcapUsd: cfg.minMcapUsd, exclude: [...EXCLUDE_EXTRA, ...(cfg.lifelineMint ? [cfg.lifelineMint] : []), ...skipped()], includeMain: false });   // $BEAT itself is never bought: it is the fee token, and all of it in the wallet gets sold
 
 // ---------- coin list ----------
 // Read every cycle from Heartbeat itself, so new launches are picked up on their own.
 // If Heartbeat can't be reached, the last list that loaded is used again.
 const CACHE_FILE = path.join(DATA_DIR, 'heartbeat-coins.json');
+let fullCount = 0, shortLists = 0;
 async function loadCoins() {
   try {
     const r = await fetch(HEARTBEAT_API, { headers: { accept: 'application/json', 'user-agent': 'lifeline-bot' } });
     if (!r.ok) throw new Error(`Heartbeat answered ${r.status}`);
     const raw = await r.json();
     if (!Array.isArray(raw) || !raw.length) throw new Error('Heartbeat returned no coins');
+    // Heartbeat sometimes answers with only part of its list. A list much shorter than the last full one is
+    // ignored, unless it comes back that short 3 times in a row (then coins really were removed).
+    const lastFull = fullCount || (fs.existsSync(CACHE_FILE) ? JSON.parse(fs.readFileSync(CACHE_FILE, 'utf8')).length : 0);
+    if (lastFull && raw.length < lastFull * 0.8 && ++shortLists < 3) throw new Error(`Heartbeat sent only ${raw.length} coins (usually ${lastFull})`);
+    shortLists = 0; fullCount = raw.length;
     fs.writeFileSync(CACHE_FILE, JSON.stringify(raw));
     return raw.map(fromHeartbeat).filter((c) => c.mint);
   } catch (e) {
@@ -207,6 +217,9 @@ async function txResult(sig, mint) {
         const any = [...(tx.meta.postTokenBalances || []), ...(tx.meta.preTokenBalances || [])].find((b) => b.mint === mint);
         return {
           sol: at >= 0 ? (tx.meta.postBalances[at] - tx.meta.preBalances[at]) / LAMPORTS_PER_SOL : null,
+          // network fee, and rent put into accounts this transaction opened (a coin's first buy opens one): not part of the trade itself
+          fee: (Number(tx.meta.fee) || 0) / LAMPORTS_PER_SOL,
+          rent: tx.meta.preBalances.reduce((n, pre, i) => n + (pre === 0 && tx.meta.postBalances[i] > 0 ? tx.meta.postBalances[i] : 0), 0) / LAMPORTS_PER_SOL,
           tokens: sum(tx.meta.postTokenBalances) - sum(tx.meta.preTokenBalances),
           decimals: any ? any.uiTokenAmount.decimals : null,
         };
@@ -338,22 +351,28 @@ async function buyOne(coin, sol, now) {
   const beats = Math.round(between(cfg.sellAfterMin, cfg.sellAfterMax));
   try {
     const before = await tokenBalance(coin.mint);
-    const sig = await portalTx({ action: 'buy', mint: coin.mint, amount: sol, denominatedInSol: 'true', slippage: cfg.slippagePct, priorityFee: PRIORITY_FEE_SOL, pool: 'auto' });
+    const sig = await portalTx({ action: 'buy', mint: coin.mint, amount: sol, denominatedInSol: 'true', slippage: cfg.buySlippagePct, priorityFee: PRIORITY_FEE_SOL, pool: 'auto' });
     const res = await txResult(sig, coin.mint);
+    const paid = res && res.sol != null ? -res.sol - (res.fee || 0) - (res.rent || 0) : 0;
+    const spent = paid > 0 ? Math.round(paid * 1e6) / 1e6 : sol;   // what the coin really cost: with high slippage it can be more than asked
     let received = res ? Math.max(0, res.tokens) : 0, decimals = res && res.decimals != null ? res.decimals : before.decimals;
     if (!(received > 0)) {   // the transaction couldn't be read back: go by the wallet's balance of this coin instead
       let after = before;
       for (let i = 0; i < 5 && !(after.amount > before.amount); i++) { await sleep(1200); after = await tokenBalance(coin.mint); }
       received = Math.max(0, after.amount - before.amount); decimals = after.decimals;
     }
-    record('buy', coin, sol, received, sig);
+    record('buy', coin, spent, received, sig);
     const back = sellBackAmount(received, pct, decimals);
     if (back > 0) state.pending.push({ mint: coin.mint, symbol: coin.symbol, image: coin.image, tokens: back, pct, decimals, dueAt: now + beats * cfg.pulseSeconds * 1000 });
     saveState();
-    log(`  bought ${sol} SOL of ${coin.symbol} (${received} tokens), selling back ${pct}% ${beats} beat(s) later: ${sig}`);
+    log(`  bought ${spent} SOL of ${coin.symbol} (${received} tokens), selling back ${pct}% ${beats} beat(s) later: ${sig}`);
     return true;
   } catch (e) {
-    log(e.sent ? `  buy of ${coin.symbol} was sent but not confirmed (${e.sig}): ${e.message}` : `  buy of ${coin.symbol} failed: ${e.message}`);
+    if (!e.sent && /ExceededSlippage|0x1774/.test(e.message)) {
+      skipUntil.set(coin.mint, Date.now() + SKIP_MS);
+      log(`  buy of ${coin.symbol} failed: it costs more than ${cfg.buySlippagePct}% over the quoted price, so it is skipped for ${SKIP_MS / 60000} minutes and the next biggest coin takes its place`);
+      state.market = statuses(state.market, rules());
+    } else log(e.sent ? `  buy of ${coin.symbol} was sent but not confirmed (${e.sig}): ${e.message}` : `  buy of ${coin.symbol} failed: ${e.message.split('\n')[0]}`);
     return false;
   }
 }
@@ -378,10 +397,12 @@ async function beat() {
     if (now - lowLogged > 10 * 60000) { log(`  waiting for fees: ${Math.max(0, freeSol).toFixed(4)} SOL free, a buy needs ${(MIN_BUY_SOL + TX_COST_SOL).toFixed(3)}`); lowLogged = now; }
     return;
   }
-  const coins = pickCoins(list, count);                        // every top coin when the wallet covers them all, otherwise a random few
-  const share = (count * sol / freeSol * 100).toFixed(1);
+  const affordable = Math.min(count, Math.floor(freeSol / (sol * (1 + cfg.buySlippagePct / 100) + TX_COST_SOL) + 1e-9));   // a buy may spend up to its slippage over
+  if (!affordable) return;
+  const coins = pickCoins(list, affordable);                   // every top coin when the wallet covers them all, otherwise a random few
+  const share = (affordable * sol / freeSol * 100).toFixed(1);
   const done = await Promise.all(coins.map((c) => buyOne(c, sol, now)));
-  log(`beat: bought ${done.filter(Boolean).length} of ${count} coin(s) at ${sol} SOL each (${share}% of the wallet)`);
+  log(`beat: bought ${done.filter(Boolean).length} of ${affordable} coin(s) at ${sol} SOL each (${share}% of the wallet)`);
 }
 
 // ---------- public site data ----------
