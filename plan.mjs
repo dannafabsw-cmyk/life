@@ -89,6 +89,11 @@ export function nextCoin(list, lastMint) {
   return list[(i + 1) % list.length];
 }
 
+// One coin picked at random from the list, every coin equally likely. `rand` is Math.random unless a test passes its own.
+export function pickCoin(list, rand = Math.random) {
+  return list.length ? list[Math.min(list.length - 1, Math.floor(rand() * list.length))] : null;
+}
+
 // How many tokens to sell back from a buy that received `received` tokens.
 // Rounded down to the token's decimals so it never asks for more than was bought.
 export function sellBackAmount(received, pct, decimals) {

@@ -141,3 +141,15 @@ console.log('all plan tests passed');
   assert.equal(checkRanges({ buyPctMin: 7, buyPctMax: 6, sellBackMin: 40, sellBackMax: 80, sellAfterMin: 1, sellAfterMax: 4 }).length, 1);
   console.log('all top-coin and sizing tests passed');
 }
+
+// ---------- random coin ----------
+{
+  const { pickCoin } = await import('./plan.mjs');
+  const list = Array.from({ length: 10 }, (_, i) => ({ mint: 'C' + i }));
+  assert.equal(pickCoin([]), null);
+  assert.equal(pickCoin(list, () => 0).mint, 'C0'); assert.equal(pickCoin(list, () => 0.999999).mint, 'C9'); assert.equal(pickCoin(list, () => 1).mint, 'C9');
+  const seen = {}; for (let i = 0; i < 5000; i++) { const m = pickCoin(list).mint; seen[m] = (seen[m] || 0) + 1; }
+  assert.equal(Object.keys(seen).length, 10, 'every coin gets picked');
+  for (const n of Object.values(seen)) assert.ok(n > 350 && n < 650, 'roughly evenly: ' + n);
+  console.log('all random-pick tests passed');
+}

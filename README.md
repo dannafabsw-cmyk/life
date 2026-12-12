@@ -1,7 +1,7 @@
 # Lifeline
 
-$LIFELINE creator fees keep Heartbeat coins trading. On every beat Lifeline buys the next Heartbeat
-coin in line. A few beats later it sells part of that buy back and keeps the rest, so every coin
+$LIFELINE creator fees keep Heartbeat coins trading. On every beat Lifeline buys one of the biggest
+Heartbeat coins, picked at random. A few beats later it sells part of that buy back and keeps the rest, so every coin
 ends up with more bought than sold. Nothing is burned. Every buy and every sell is listed on the site.
 
 $LIFELINE is paired with $BEAT, so its creator fees arrive in $BEAT. The bot sells that $BEAT for SOL
@@ -18,10 +18,10 @@ Every `CYCLE_MINUTES` (default 10):
 3. Keeps the coins that have their Heartbeat fee lock in place, trade against SOL, and are worth at
    least `MIN_MCAP_USD` (default 0, no floor). `$BEAT` and `$LIFELINE` are never bought.
 
-Every `PULSE_SECONDS` (default 30), one beat:
+Every `PULSE_SECONDS` (default 15), one beat:
 
 1. Sells back anything that is due. The rest of that buy stays in the wallet.
-2. Buys the next of the `MAX_COINS` (default 10) biggest Heartbeat coins, going round them biggest first.
+2. Buys one of the `MAX_COINS` (default 10) biggest Heartbeat coins, picked at random.
    Each buy is a random `BUY_PCT_MIN`-`BUY_PCT_MAX` % (default 2-6%) of the SOL above `RESERVE_SOL`,
    capped at `MAX_BUY_SOL` (default 0.5) and never under 0.005 SOL. If the wallet can't cover that, it
    waits for more fees. Its sell-back is a random `SELL_BACK_MIN`-`SELL_BACK_MAX` % (default 40-80%),
@@ -95,5 +95,5 @@ the site and the bot are the same process.
 
 - `lifeline.mjs` the bot, the site server and the admin panel's API
 - `settings.mjs` the settings the admin panel can change and their limits
-- `plan.mjs` which coins get traded, the rotation and the sell-back size (pure logic, covered by `test.mjs`)
+- `plan.mjs` which coins get traded, the random pick, the buy size and the sell-back size (pure logic, covered by `test.mjs`)
 - `site/` the website (`index.html`), the admin panel (`admin.html`), logo and marks

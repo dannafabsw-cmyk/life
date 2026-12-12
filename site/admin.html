@@ -131,7 +131,7 @@ pre{margin:12px 0 0;padding:14px;background:#050506;border:1px solid var(--line)
           <div class="field"><label for="sellBackMax">Biggest sell-back %</label><input type="number" id="sellBackMax" step="1" min="0" max="100" required><small>…between these two. The rest is kept.</small></div>
           <div class="field"><label for="sellAfterMin">Soonest sell-back (beats)</label><input type="number" id="sellAfterMin" step="1" min="1" max="100" required><small>The sell-back lands a random number…</small></div>
           <div class="field"><label for="sellAfterMax">Latest sell-back (beats)</label><input type="number" id="sellAfterMax" step="1" min="1" max="100" required><small>…of beats after its buy.</small></div>
-          <div class="field"><label for="maxCoins">Coins traded</label><input type="number" id="maxCoins" step="1" min="1" max="50" required><small>The biggest this many Heartbeat coins by market cap.</small></div>
+          <div class="field"><label for="maxCoins">Coins traded</label><input type="number" id="maxCoins" step="1" min="1" max="50" required><small>The biggest this many Heartbeat coins. One is picked at random each beat.</small></div>
           <div class="field"><label for="minMcapUsd">Market cap floor (USD)</label><input type="number" id="minMcapUsd" step="1" min="0" required><small>0 = no floor, just the top coins.</small></div>
           <div class="field"><label for="cycleMinutes">Minutes between fee claims</label><input type="number" id="cycleMinutes" step="1" min="1" max="1440" required><small>Also how often the coin list refreshes.</small></div>
           <div class="field"><label for="reserveSol">SOL kept in reserve</label><input type="number" id="reserveSol" step="0.01" min="0" max="10" required><small>Never spent, so network fees can always be paid.</small></div>
@@ -186,7 +186,7 @@ function paint(s, fillForm) {
   $('mDot').className = 'dot' + (c.paused ? ' paused' : live ? ' live' : '');
   $('mTitle').textContent = c.paused ? (live ? 'Paused (live)' : 'Paused (test mode)') : live ? 'Live' : 'Test mode';
   $('mText').textContent = c.paused ? 'Nothing is being bought or sold. Sell-backs that are waiting stay waiting until you resume.'
-    : live ? 'Real trades. Every ' + c.pulseSeconds + ' seconds the bot buys ' + c.buyPctMin + '–' + c.buyPctMax + '% of the free SOL in one of the top ' + c.maxCoins + ' coins, then sells ' + c.sellBackMin + '–' + c.sellBackMax + '% of it back ' + c.sellAfterMin + '–' + c.sellAfterMax + ' beats later.'
+    : live ? 'Real trades. Every ' + c.pulseSeconds + ' seconds the bot buys ' + c.buyPctMin + '–' + c.buyPctMax + '% of the free SOL in a random one of the top ' + c.maxCoins + ' coins, then sells ' + c.sellBackMin + '–' + c.sellBackMax + '% of it back ' + c.sellAfterMin + '–' + c.sellAfterMax + ' beats later.'
     : 'Nothing is sent. The log shows what the bot would do, so you can check it before going live.';
   $('pauseBtn').textContent = c.paused ? 'Resume' : 'Pause';
   $('liveBtn').hidden = live; $('testBtn').hidden = !live;

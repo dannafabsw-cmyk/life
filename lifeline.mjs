@@ -1,5 +1,5 @@
 // Lifeline: $LIFELINE creator fees keep Heartbeat coins trading.
-// Every beat it buys the next coin in line; a few beats later it sells part of that buy back and
+// Every beat it buys one of the biggest Heartbeat coins, picked at random; a few beats later it sells part of that buy back and
 // keeps the rest, so every coin ends up with more bought than sold. Nothing is burned.
 // $LIFELINE is paired with $BEAT, so its creator fees arrive in $BEAT: each cycle they are sold for SOL first.
 // One process: the bot, the public site and the admin panel.
@@ -11,7 +11,7 @@ import crypto from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import bs58 from 'bs58';
 import { Connection, Keypair, PublicKey, VersionedTransaction, LAMPORTS_PER_SOL } from '@solana/web3.js';
-import { fromHeartbeat, statuses, eligible, nextCoin, sellBackAmount, between, buySize } from './plan.mjs';
+import { fromHeartbeat, statuses, eligible, pickCoin, sellBackAmount, between, buySize } from './plan.mjs';
 import { RULES, cleanSettings, checkRanges } from './settings.mjs';
 
 const ROOT = path.dirname(fileURLToPath(import.meta.url));
@@ -107,7 +107,7 @@ function saveState() {
 const ENV_SETTINGS = cleanSettings({
   dryRun: bool('DRY_RUN', true), paused: false,
   maxCoins: env('MAX_COINS', '10'), minMcapUsd: env('MIN_MCAP_USD', '0'), cycleMinutes: env('CYCLE_MINUTES', '10'),
-  pulseSeconds: env('PULSE_SECONDS', '30'),
+  pulseSeconds: env('PULSE_SECONDS', '15'),
   buyPctMin: env('BUY_PCT_MIN', '2'), buyPctMax: env('BUY_PCT_MAX', '6'), maxBuySol: env('MAX_BUY_SOL', '0.5'),
   sellBackMin: env('SELL_BACK_MIN', '40'), sellBackMax: env('SELL_BACK_MAX', '80'),
   sellAfterMin: env('SELL_AFTER_MIN', '1'), sellAfterMax: env('SELL_AFTER_MAX', '4'),
@@ -272,8 +272,8 @@ async function beat() {
     }
   }
 
-  // 2. buy the next coin in line: a random share of the wallet, and a random share of it sold back at a random later beat
-  const coin = nextCoin(eligible(state.market, rules()), state.lastMint);
+  // 2. buy one of the top coins, picked at random: a random share of the wallet, and a random share of it sold back at a random later beat
+  const coin = pickCoin(eligible(state.market, rules()));
   if (!coin) return;
   const pct = Math.round(between(cfg.sellBackMin, cfg.sellBackMax));
   const dueAt = now + Math.round(between(cfg.sellAfterMin, cfg.sellAfterMax)) * cfg.pulseSeconds * 1000;
@@ -307,14 +307,12 @@ async function beat() {
     saveState();
     log(`  bought ${sol} SOL of ${coin.symbol} (${share}% of the wallet, ${received} tokens), selling back ${pct}% (${back}) ${beatsLater} beat(s) later: ${sig}`);
   } catch (e) {
-    state.lastMint = coin.mint; // move on, so one broken coin doesn't block the rest
     log(`  buy of ${coin.symbol} failed: ${e.message}`);
   }
 }
 
 // ---------- public site data ----------
 function publicData() {
-  const next = nextCoin(eligible(state.market, rules()), state.lastMint);
   // each coin's last 40 Lifeline trades, oldest first: + is SOL bought, - is SOL sold. Feeds the small charts on the coins page.
   const spark = {};
   for (const t of state.trades) {
@@ -328,7 +326,7 @@ function publicData() {
     history: state.history,
     updatedAt: state.updatedAt, nextCycleAt: state.nextCycleAt, nextBeatAt: state.nextBeatAt,
     dryRun: cfg.dryRun, paused: cfg.paused,
-    next: next ? { mint: next.mint, symbol: next.symbol } : null,
+    next: null,   // the next coin is picked at random on the beat, so there is nothing to announce
     feeSymbol: (feeToken() || {}).symbol || 'BEAT',
     config: {
       maxCoins: cfg.maxCoins, minMcapUsd: cfg.minMcapUsd, cycleMinutes: cfg.cycleMinutes, pulseSeconds: cfg.pulseSeconds,
