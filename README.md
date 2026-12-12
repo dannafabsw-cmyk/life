@@ -1,22 +1,35 @@
 # Lifeline
 
-$LIFELINE creator fees buy Heartbeat coins. It only buys. It never sells. What it buys is burned
-(default) or held.
+$LIFELINE creator fees keep Heartbeat coins trading. On every beat Lifeline buys the next Heartbeat
+coin in line. A few beats later it sells part of that buy back and keeps the rest, so every coin
+ends up with more bought than sold. Nothing is burned. Every buy and every sell is listed on the site.
 
-## What it does each cycle
+## What it does
+
+Every `CYCLE_MINUTES` (default 10):
 
 1. Claims the pump.fun creator fees of the Lifeline wallet.
 2. Reads every coin from Heartbeat's own list (`https://hrtbt.fun/api/coins`), so new Heartbeat
    launches are picked up without you touching anything.
 3. Keeps the coins that have their Heartbeat fee lock in place, trade against SOL, and are worth at
    least `MIN_MCAP_USD`. `$BEAT` and `$LIFELINE` are skipped.
-4. Splits the wallet's SOL above `RESERVE_SOL` equally across them, biggest market cap first,
-   at most `MAX_BUY_SOL` per coin.
-5. Buys each coin, then burns the tokens (or keeps them with `AFTER_BUY=hold`).
-6. Serves the website and its live `data.json` on `PORT`.
+
+Every `PULSE_SECONDS` (default 30), one beat:
+
+1. Sells back anything that is due: `SELL_BACK_PCT` % (default 60) of a buy made `SELL_AFTER_BEATS`
+   beats ago (default 3). The rest of that buy stays in the wallet.
+2. Buys `PULSE_BUY_SOL` (default 0.02) of the next coin in line, going round them biggest market cap
+   first. If the wallet doesn't have that much above `RESERVE_SOL`, it waits for more fees.
+
+The site and its live `data.json` are served on `PORT`. Pages: `/`, `/how`, `/coins`, `/trades`.
 
 Coins paired with something other than SOL (for example the ones paired with $BEAT) are skipped,
-because the buy goes in with SOL.
+because the trades go in with SOL.
+
+## What it costs
+
+Every trade pays pump.fun's fee, PumpPortal's 0.5% and a network fee, so a buy plus its sell-back
+loses roughly 3-4% of what it moves. Faster beats and smaller buys spend more of the fees on costs.
 
 ## Run it
 
@@ -27,12 +40,13 @@ npm test                  # checks the buy logic against real Heartbeat records
 npm start                 # starts in DRY RUN: prints the buys it would make, sends nothing
 ```
 
-Open http://localhost:3000 for the site. A dry run on Dec 12, 2026 data printed:
+Open http://localhost:3000 for the site. A dry run prints the beats it would make, for example:
 
 ```
-107 Heartbeat coins, 2 qualify. budget 1.0000 SOL, 2 buy(s) planned (dry run, nothing is sent)
-  would buy 0.25 SOL of MM (AnXu9xA4ShbGrPAUoKx4ic91J7hTUxiRcB717chUpump)
-  would buy 0.25 SOL of SNOWBALL (5HnWfbLFUoNcY7SZsWyrqTMRgZf9ATNUP1GyonuZpump)
+107 Heartbeat coins, 2 get traded: MM, SNOWBALL (dry run, nothing is sent)
+  would buy 0.02 SOL of MM and sell back 60% of it 3 beats later
+  would buy 0.02 SOL of SNOWBALL and sell back 60% of it 3 beats later
+  would sell back 60% of the earlier MM buy
 ```
 
 When the dry run prints the buys you expect, set `PRIVATE_KEY`, `LIFELINE_MINT` and `DRY_RUN=false`.
@@ -40,12 +54,12 @@ When the dry run prints the buys you expect, set `PRIVATE_KEY`, `LIFELINE_MINT` 
 ## Before going live
 
 - **Use a dedicated wallet.** Make it the wallet that receives $LIFELINE creator fees and keep
-  nothing else in it. The bot spends everything above `RESERVE_SOL`, and in burn mode it burns the
-  wallet's whole balance of any coin it just bought.
-- **Start small.** The first live cycle is the first time the claim, buy and burn calls run against
-  mainnet. Run one cycle with a small balance and `MAX_BUY_SOL=0.02`, and check the transactions on
-  Solscan before raising the limits.
-- **The floor decides how many coins get help.** At $10K only 2 Heartbeat coins qualified on
+  nothing else in it. The bot trades with everything above `RESERVE_SOL`, and sells back part of the
+  coins it buys.
+- **Start small.** The first live beats are the first time the claim, buy and sell calls run against
+  mainnet. Start with a small balance, watch a few buys and their sell-backs on Solscan, then raise
+  the limits.
+- **The floor decides how many coins get traded.** At $10K only 2 Heartbeat coins qualified on
   Dec 12, 2026. At $5K it was 4.
 - Trades are built by PumpPortal's local trade API (0.5% fee per trade), signed on your machine and
   sent through your own RPC. Your key never leaves the process.
@@ -62,5 +76,5 @@ the site and the bot are the same process.
 ## Files
 
 - `lifeline.mjs` the bot and the site server
-- `plan.mjs` which coins get bought and how much (pure logic, covered by `test.mjs`)
+- `plan.mjs` which coins get traded, the rotation and the sell-back size (pure logic, covered by `test.mjs`)
 - `site/` the website, logo and marks

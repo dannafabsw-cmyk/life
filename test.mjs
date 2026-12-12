@@ -75,3 +75,22 @@ assert.equal(fromHeartbeat(null).mint, '');
 assert.equal(fromHeartbeat({ image: 'javascript:alert(1)' }).image, '');
 
 console.log('all plan tests passed');
+
+// ---------- pulse ----------
+{
+  const { eligible, nextCoin, sellBackAmount } = await import('./plan.mjs');
+  const rules = { minMcapUsd: 10000, exclude: [], includeMain: false };
+  const list = eligible(coins, rules);
+  assert.deepEqual(list.map((c) => c.mint), ['BIG', 'MM', 'SNOW'], 'pulse list: same rules as buys, biggest first');
+  assert.equal(nextCoin(list, null).mint, 'BIG', 'rotation starts with the biggest');
+  assert.equal(nextCoin(list, 'BIG').mint, 'MM');
+  assert.equal(nextCoin(list, 'SNOW').mint, 'BIG', 'rotation wraps around');
+  assert.equal(nextCoin(list, 'GONE').mint, 'BIG', 'a coin that dropped out restarts the rotation');
+  assert.equal(nextCoin([], 'BIG'), null);
+  assert.equal(sellBackAmount(1000, 60, 6), 600);
+  assert.equal(sellBackAmount(123.4567891, 60, 6), 74.074073, 'rounded down to the decimals');
+  assert.equal(sellBackAmount(0, 60, 6), 0);
+  assert.equal(sellBackAmount(500, 0, 6), 0, '0% sells nothing');
+  assert.equal(sellBackAmount(500, 150, 6), 500, 'never more than was bought');
+  console.log('all pulse tests passed');
+}

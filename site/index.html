@@ -4,14 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Lifeline</title>
-<meta name="claude:search" content="Lifeline is the website for the $LIFELINE coin on Solana. Its creator fees buy coins launched on Heartbeat, and the page shows a moving pulse monitor made of bars, live totals, the coins being supported, and every buy with its transaction, each on its own page. Light grey and black, in the style of a medical monitor.">
+<meta name="claude:search" content="Lifeline is the website for the $LIFELINE coin on Solana. Its creator fees buy coins launched on Heartbeat, and the page shows a moving pulse monitor made of bars, live totals, the coins being supported, and every buy with its transaction, each on its own page. Buys and sells both listed. Light grey and black, in the style of a medical monitor.">
 <link rel="icon" href="mark-black.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
 :root{ /* one 1160px column. Logo world: off-white field, black bars, one red for "live", one green for buys */
-  --bg:#F3F4F6; --card:#FFFFFF; --ink:#0A0A0A; --ink2:#3D4148; --mute:#7C818A; --line:#E1E3E7; --live:#E5484D; --buy:#0E9867;
+  --bg:#F3F4F6; --card:#FFFFFF; --ink:#0A0A0A; --ink2:#3D4148; --mute:#7C818A; --line:#E1E3E7; --live:#E5484D; --buy:#0E9867; --sell:#D4573B;
   --sans:"Geist",system-ui,-apple-system,"Segoe UI",sans-serif; --mono:"Geist Mono",ui-monospace,"SF Mono",Menlo,monospace;
   color-scheme:light;
 }
@@ -43,7 +43,7 @@ h2{font-size:clamp(26px,3.2vw,36px);line-height:1.1;letter-spacing:-.025em;font-
 <header class="top" id="top">
   <div class="wrap bar">
     <a class="brand" href="/" data-go><img src="mark-black.svg" alt="">Lifeline</a>
-    <nav class="nav" aria-label="Pages"><a href="/how" data-go>How it works</a><a href="/coins" data-go>Coins</a><a href="/buys" data-go>Buys</a></nav>
+    <nav class="nav" aria-label="Pages"><a href="/how" data-go>How it works</a><a href="/coins" data-go>Coins</a><a href="/trades" data-go>Trades</a></nav>
     <div class="acts">
       <button class="btn ca" id="ca" type="button" hidden></button>
       <a class="btn" id="xLink" href="#" hidden>X</a>
@@ -71,7 +71,7 @@ h2{font-size:clamp(26px,3.2vw,36px);line-height:1.1;letter-spacing:-.025em;font-
   <h1>A lifeline for every Heartbeat coin.</h1>
   <div class="cta">
     <a class="btn solid" id="buyHero" href="#" aria-disabled="true">Buy $LIFELINE</a>
-    <a class="btn" href="/buys" data-go>See every buy</a>
+    <a class="btn" href="/trades" data-go>See every trade</a>
   </div>
   <p class="preview" id="preview" hidden></p>
 </section>
@@ -80,15 +80,15 @@ h2{font-size:clamp(26px,3.2vw,36px);line-height:1.1;letter-spacing:-.025em;font-
 .monitor{position:relative;background:var(--card);border:1px solid var(--line);border-radius:20px;overflow:hidden}
 .monitor canvas{display:block;width:100%;height:190px}
 .mbar{display:flex;flex-wrap:wrap;gap:6px 22px;align-items:center;padding:12px 20px;border-top:1px solid var(--line);font-size:13px;color:var(--mute)}
-.mbar b{color:var(--ink);font-weight:500} .mbar .sol{color:var(--buy)} .mbar .r{margin-left:auto}
+.mbar b{color:var(--ink);font-weight:500} .mbar .sol{color:var(--buy)} .mbar .neg{color:var(--sell)} .mbar .r{margin-left:auto}
 @media (max-width:620px){.monitor canvas{height:140px}.mbar .r{margin-left:0}}
 </style>
 <section class="wrap" aria-label="Pulse monitor" data-page="home">
   <div class="monitor">
     <canvas id="ecg" aria-hidden="true"></canvas>
     <div class="mbar mono">
-      <span>Next buy <b id="nextBuy">every 10 min</b></span>
-      <span>Last buy <b id="lastBuy">none yet</b></span>
+      <span>Next trade <b id="nextBuy">every 30s</b></span>
+      <span>Last trade <b id="lastBuy">none yet</b></span>
       <span class="r" id="beat">Heartbeat coins tracked <b id="tracked">0</b></span>
     </div>
   </div>
@@ -104,10 +104,10 @@ h2{font-size:clamp(26px,3.2vw,36px);line-height:1.1;letter-spacing:-.025em;font-
 </style>
 <section class="wrap" aria-label="Totals" data-page="home">
   <div class="stats">
-    <div class="stat"><span>Fees spent on buys</span><b id="sSpent">0<i>.000</i><small>SOL</small></b></div>
-    <div class="stat"><span>Buys made</span><b id="sBuys">0</b></div>
+    <div class="stat"><span>Volume by Lifeline</span><b id="sVol">0<i>.000</i><small>SOL</small></b></div>
+    <div class="stat"><span>Net bought</span><b id="sNet">0<i>.000</i><small>SOL</small></b></div>
+    <div class="stat"><span>Trades</span><b id="sTrades">0</b></div>
     <div class="stat"><span>Coins on Lifeline</span><b id="sCoins">0</b></div>
-    <div class="stat"><span id="sLastLabel">Tokens burned</span><b id="sBurns">0</b></div>
   </div>
 </section>
 
@@ -125,12 +125,12 @@ h2{font-size:clamp(26px,3.2vw,36px);line-height:1.1;letter-spacing:-.025em;font-
 @media (max-width:900px){.steps{grid-template-columns:repeat(2,minmax(0,1fr))}} @media (max-width:480px){.steps{grid-template-columns:1fr}}
 </style>
 <section class="wrap sec" id="how" data-page="how">
-  <div class="sechead"><div><h2>How it works</h2><p>One job, done on a timer: fees in, buys out.</p></div></div>
+  <div class="sechead"><div><h2>How it works</h2><p>Fees in, a trade on every beat, and every coin ends up net bought.</p></div></div>
   <ol class="steps">
     <li class="step"><span class="n">01</span><svg viewBox="0 0 44 30" aria-hidden="true"><rect x="2" y="12" width="6" height="6" rx="3"/><rect x="12" y="12" width="6" height="6" rx="3"/><rect x="22" y="12" width="6" height="6" rx="3"/><rect x="32" y="12" width="6" height="6" rx="3"/></svg><h3>People trade $LIFELINE</h3><p>Every buy and sell on pump.fun pays a small creator fee to the Lifeline wallet.</p></li>
     <li class="step"><span class="n">02</span><svg viewBox="0 0 44 30" aria-hidden="true"><rect x="2" y="12" width="6" height="6" rx="3"/><rect x="12" y="8" width="6" height="14" rx="3"/><rect x="22" y="4" width="6" height="22" rx="3"/><rect x="32" y="8" width="6" height="14" rx="3"/></svg><h3>The fees are claimed</h3><p id="step2">Every 10 minutes Lifeline claims what came in. That SOL is the only money it ever spends.</p></li>
-    <li class="step"><span class="n">03</span><svg viewBox="0 0 44 30" aria-hidden="true"><rect x="2" y="12" width="6" height="6" rx="3"/><rect x="12" y="12" width="6" height="10" rx="3"/><rect x="22" y="1" width="6" height="21" rx="3"/><rect x="32" y="12" width="6" height="17" rx="3"/></svg><h3>Heartbeat coins get bought</h3><p id="step3">The SOL is split across every Heartbeat coin worth $10K or more, biggest first.</p></li>
-    <li class="step"><span class="n">04</span><svg viewBox="0 0 44 30" aria-hidden="true"><rect x="2" y="12" width="6" height="6" rx="3"/><rect x="12" y="12" width="6" height="6" rx="3"/><rect x="22" y="12" width="6" height="6" rx="3" opacity=".35"/><rect x="32" y="12" width="6" height="6" rx="3" opacity=".15"/></svg><h3 id="step4h">Nothing gets sold</h3><p id="step4">Every token Lifeline buys is burned on the spot, so it can never be dumped back on the chart.</p></li>
+    <li class="step"><span class="n">03</span><svg viewBox="0 0 44 30" aria-hidden="true"><rect x="2" y="12" width="6" height="6" rx="3"/><rect x="12" y="12" width="6" height="10" rx="3"/><rect x="22" y="1" width="6" height="21" rx="3"/><rect x="32" y="12" width="6" height="17" rx="3"/></svg><h3>A coin gets bought every beat</h3><p id="step3">Every 30 seconds Lifeline buys the next Heartbeat coin worth $10K or more, going round them biggest first.</p></li>
+    <li class="step"><span class="n">04</span><svg viewBox="0 0 44 30" aria-hidden="true"><rect x="2" y="12" width="6" height="6" rx="3"/><rect x="12" y="12" width="6" height="6" rx="3"/><rect x="22" y="12" width="6" height="6" rx="3" opacity=".35"/><rect x="32" y="12" width="6" height="6" rx="3" opacity=".15"/></svg><h3 id="step4h">Part of it is sold back</h3><p id="step4">A few beats later it sells 60% of that buy back and keeps the rest, so every coin ends up with more bought than sold.</p></li>
   </ol>
 </section>
 
@@ -155,7 +155,7 @@ h2{font-size:clamp(26px,3.2vw,36px);line-height:1.1;letter-spacing:-.025em;font-
 .track{grid-column:1/-1;height:4px;border-radius:4px;background:#E6E8EB;overflow:hidden} .track i{display:block;height:100%;background:var(--ink);border-radius:4px}
 </style>
 <section class="wrap sec" id="coins" data-page="coins">
-  <div class="sechead"><div><h2>Coins on Lifeline</h2><p id="coinsLede">Heartbeat coins worth $10K or more. Each one gets an equal share of every cycle’s fees.</p></div></div>
+  <div class="sechead"><div><h2>Coins on Lifeline</h2><p id="coinsLede">Heartbeat coins worth $10K or more. Lifeline trades each one in turn, biggest first.</p></div></div>
   <div class="cards" id="cards"></div>
   <div class="queue">
     <h3>Next in line</h3>
@@ -170,15 +170,15 @@ h2{font-size:clamp(26px,3.2vw,36px);line-height:1.1;letter-spacing:-.025em;font-
 table{width:100%;border-collapse:collapse;min-width:620px;font-size:14px}
 th,td{padding:13px 20px;text-align:left;white-space:nowrap;border-bottom:1px solid var(--line)} tr:last-child td{border-bottom:0}
 th{font-weight:400;color:var(--mute);font-size:12.5px;background:#FAFAFB} td.r,th.r{text-align:right}
-td .sol{color:var(--buy)} td a{text-decoration:none;border-bottom:1px solid var(--line)} td a:hover{border-color:var(--ink)}
+td .sol{color:var(--buy)} td .neg{color:var(--sell)} .side{display:inline-flex;align-items:center;gap:6px;font-weight:500} .side::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor} .side.b{color:var(--buy)} .side.s{color:var(--sell)} td a{text-decoration:none;border-bottom:1px solid var(--line)} td a:hover{border-color:var(--ink)}
 .coincell{display:flex;align-items:center;gap:10px} .coincell .av{width:26px;height:26px;font-size:11px}
 td.none{color:var(--mute);text-align:center;padding:36px 20px;white-space:normal}
 </style>
-<section class="wrap sec" id="buys" data-page="buys">
-  <div class="sechead"><div><h2>Every buy</h2><p>Each row is a real transaction. Click through to see it on Solscan.</p></div></div>
+<section class="wrap sec" id="trades" data-page="trades">
+  <div class="sechead"><div><h2>Every trade</h2><p>Every buy and every sell Lifeline makes. Each row is a real transaction you can open on Solscan.</p></div></div>
   <div class="feed"><div class="feedscroll"><table>
-    <thead><tr><th>Time</th><th>Coin</th><th class="r">Amount</th><th>Buy transaction</th><th id="burnHead">Burn transaction</th></tr></thead>
-    <tbody id="buyRows"><tr><td class="none" colspan="5">No buys yet. The first one lands on the next cycle after $LIFELINE fees come in.</td></tr></tbody>
+    <thead><tr><th>Time</th><th>Side</th><th>Coin</th><th class="r">SOL</th><th class="r">Tokens</th><th>Transaction</th></tr></thead>
+    <tbody id="buyRows"><tr><td class="none" colspan="6">No trades yet. The first one lands once $LIFELINE fees come in.</td></tr></tbody>
   </table></div></div>
 </section>
 
@@ -215,34 +215,30 @@ function bigSol(node, v) { const [i, d] = sol3(v).split('.'); node.replaceChildr
 
 // Shown until the bot's live data.json answers. Real coins and market caps read from
 // hrtbt.fun/api/coins on Dec 12, 2026. No buys or totals are made up.
-const SNAPSHOT = { snapshot: true, dryRun: false, updatedAt: null, nextCycleAt: null, buys: [],
-  config: { minMcapUsd: 10000, afterBuy: 'burn', cycleMinutes: 10, lifelineMint: '', xUrl: '', wallet: '' },
-  totals: { solSpent: 0, buys: 0, burns: 0, feesClaimedSol: 0, cycles: 0 },
+const SNAPSHOT = { snapshot: true, dryRun: false, updatedAt: null, nextCycleAt: null, nextBeatAt: null,
+  config: { minMcapUsd: 10000, cycleMinutes: 10, pulseSeconds: 30, pulseBuySol: 0.02, sellBackPct: 60, sellAfterBeats: 3, lifelineMint: '', xUrl: '', wallet: '' },
+  totals: { solBought: 0, solSold: 0, buys: 0, sells: 0, feesClaimedSol: 0, cycles: 0 }, trades: [],
   coins: [["AnXu9xA4ShbGrPAUoKx4ic91J7hTUxiRcB717chUpump","MM","Market Maker",24225],["5HnWfbLFUoNcY7SZsWyrqTMRgZf9ATNUP1GyonuZpump","SNOWBALL","Snowball",13703],["AZe5XrrchHbaRAaD3wCsjJkpFyWk5ZWofcyHQgM4SNwH","SCAT","Snowfall Cat",6960],["5GmdzLSjooL2e4yTrnzMHSbARwuE4WkWHhtQ5jom6ZkX","HCAT","Heartbeat Cat",5317],["Avdi2yk9D4DxdsRQp3Bgz9jNmTtsM1GUmy4Uq8et5xFn","BURN","Burn",3679],["2j8GLxJ9JkcnwWaf8d1zwbRvov861fEM8sQ83zg4cmQc","SINU","Snowfall Inu",3265],["A7VcJ7QEdMntYgPkHQP99KzpbuMB86LWLHuXQR4Vpump","RATE","Heart Rate",3045],["6ez9muL4rXk3PFQojakdS1Xc2zwbeLwBR8bjkWhkpump","VCAT","Volume Cat",2857],["FqM7eu1JtRWFDUPaCjRV22kipvREQVQGqtyaPXnzpump","ILY","There Is No Meme, I Love You",2771],["B6eFR6k3DFNoP3JvjiwAX6PSGhSFPdQWvVqJhb3jU6kf","HINU","Heartbeat Inu",2518],["4AWy9fcx4CddJJw59zzUhQbMKbsqLxqumj1jw5TjAFCD","FAUCAT","Faucat",2488],["5GaSXPQ6NL6P5doVRsTGY9QCc9Wthbr12D4rpsgEWwvj","LIQUITITTY","liquititty",2216]]
-    .map(([mint, symbol, name, marketCap]) => ({ mint, symbol, name, image: '', marketCap, status: marketCap >= 10000 ? 'ok' : 'below-floor', solBought: 0, buys: 0, lastBuyAt: null })) };
+    .map(([mint, symbol, name, marketCap]) => ({ mint, symbol, name, image: '', marketCap, status: marketCap >= 10000 ? 'ok' : 'below-floor', solBought: 0, solSold: 0, buys: 0, sells: 0, lastTradeAt: null })) };
 
 let data = null, lastSeenBuy = null;
 function render(d) {
   data = d;
-  const cfg = d.config || {}, t = d.totals || {}, burn = cfg.afterBuy !== 'hold';
-  const floor = floorUsd(cfg.minMcapUsd || 0), mins = cfg.cycleMinutes || 10;
+  const cfg = d.config || {}, t = d.totals || {};
+  const floor = floorUsd(cfg.minMcapUsd || 0), mins = cfg.cycleMinutes || 10, secs = cfg.pulseSeconds || 30, pct = cfg.sellBackPct ?? 60;
 
   // status + copy that follows the bot's settings
   const live = !d.snapshot && !d.dryRun;
   $('status').classList.toggle('live', live);
-  $('statusText').textContent = d.snapshot ? 'Preview · bot not connected yet' : d.dryRun ? 'Test mode · no buys are sent' : 'Live · buying every ' + mins + ' min';
+  $('statusText').textContent = d.snapshot ? 'Preview · bot not connected yet' : d.dryRun ? 'Test mode · no buys are sent' : 'Live · a trade every ' + secs + 's';
   $('preview').hidden = !d.snapshot;
   $('preview').textContent = d.snapshot ? 'Coins and market caps below are a snapshot of Heartbeat from Dec 12, 2026. Live numbers show up once the bot is running.' : '';
   document.querySelectorAll('.floorTxt').forEach((n) => { n.textContent = floor; });
   $('step2').textContent = 'Every ' + mins + ' minutes Lifeline claims what came in. That SOL is the only money it ever spends.';
-  $('step3').textContent = 'The SOL is split across every Heartbeat coin worth ' + floor + ' or more, biggest first.';
-  $('step4h').textContent = 'Nothing gets sold';
-  $('step4').textContent = burn ? 'Every token Lifeline buys is burned on the spot, so it can never be dumped back on the chart.'
-    : 'Every token Lifeline buys stays in the Lifeline wallet. The bot has no way to sell it.';
-  $('coinsLede').textContent = 'Heartbeat coins worth ' + floor + ' or more. Each one gets an equal share of every cycle’s fees.';
+  $('step3').textContent = 'Every ' + secs + ' seconds Lifeline buys the next Heartbeat coin worth ' + floor + ' or more, going round them biggest first.';
+  $('step4').textContent = 'A few beats later it sells ' + pct + '% of that buy back and keeps the rest, so every coin ends up with more bought than sold.';
+  $('coinsLede').textContent = 'Heartbeat coins worth ' + floor + ' or more. Lifeline trades each one in turn, biggest first.';
   $('queueLede').textContent = 'Heartbeat coins still under ' + floor + '. The bar shows how close each one is to getting bought.';
-  $('burnHead').textContent = burn ? 'Burn transaction' : 'Tokens';
-  $('sLastLabel').textContent = burn ? 'Burns' : 'Tokens held';
 
   // links that need the coin address
   const mint = cfg.lifelineMint;
@@ -257,10 +253,10 @@ function render(d) {
 
   // totals
   const coins = d.coins || [];
-  bigSol($('sSpent'), t.solSpent);
-  $('sBuys').textContent = (t.buys || 0).toLocaleString('en-US');
+  bigSol($('sVol'), (t.solBought || 0) + (t.solSold || 0));
+  bigSol($('sNet'), Math.max(0, (t.solBought || 0) - (t.solSold || 0)));
+  $('sTrades').textContent = ((t.buys || 0) + (t.sells || 0)).toLocaleString('en-US');
   $('sCoins').textContent = coins.filter((c) => c.status === 'ok').length;
-  $('sBurns').textContent = (burn ? t.burns || 0 : t.buys || 0).toLocaleString('en-US');
   $('tracked').textContent = coins.length;
 
   // coins on Lifeline
@@ -274,11 +270,13 @@ function render(d) {
     who.append(avatar(c), txt);
     const top = el('div'); top.style.cssText = 'display:flex;justify-content:space-between;align-items:center;gap:10px';
     top.append(who);
-    const row1 = el('div', 'kv'); row1.append(el('span', '', 'Bought by Lifeline'), el('b', c.solBought > 0 ? 'sol' : '', c.solBought > 0 ? '+' + sol3(c.solBought) + ' SOL' : '0 SOL'));
-    const row2 = el('div', 'kv'); row2.style.cssText = 'border-top:0;padding-top:0'; row2.append(el('span', '', 'Last buy'), el('b', '', ago(c.lastBuyAt)));
+    const net = (c.solBought || 0) - (c.solSold || 0);
+    const row1 = el('div', 'kv'); row1.append(el('span', '', 'Net bought'), el('b', net > 0 ? 'sol' : '', net > 0 ? '+' + sol3(net) + ' SOL' : '0 SOL'));
+    const row2 = el('div', 'kv'); row2.style.cssText = 'border-top:0;padding-top:0'; row2.append(el('span', '', 'Trades'), el('b', '', String((c.buys || 0) + (c.sells || 0))));
+    const row3 = el('div', 'kv'); row3.style.cssText = 'border-top:0;padding-top:0'; row3.append(el('span', '', 'Last trade'), el('b', '', ago(c.lastTradeAt)));
     const mc = el('div'); mc.style.cssText = 'display:flex;justify-content:space-between;align-items:baseline;gap:10px';
     mc.append(el('span', 'mc', usd(c.marketCap)), el('span', 'tag', 'On Lifeline'));
-    a.append(top, mc, row1, row2);
+    a.append(top, mc, row1, row2, row3);
     cards.append(a);
   }
 
@@ -294,28 +292,28 @@ function render(d) {
   }
   if (!waiting.length) q.append(el('p', 'dim', 'Every tracked coin is already on Lifeline.'));
 
-  // buy feed
-  const rows = $('buyRows'), buys = d.buys || []; rows.replaceChildren();
-  if (!buys.length) { const tr = el('tr'), td = el('td', 'none', 'No buys yet. The first one lands on the next cycle after $LIFELINE fees come in.'); td.colSpan = 5; tr.append(td); rows.append(tr); }
-  for (const b of buys) {
-    const tr = el('tr');
+  // trade feed: every buy and sell
+  const rows = $('buyRows'), trades = d.trades || []; rows.replaceChildren();
+  if (!trades.length) { const tr = el('tr'), td = el('td', 'none', 'No trades yet. The first one lands once $LIFELINE fees come in.'); td.colSpan = 6; tr.append(td); rows.append(tr); }
+  for (const b of trades) {
+    const tr = el('tr'), sell = b.side === 'sell';
     const tm = el('td', 'mono', ago(b.ts)); tm.title = new Date(b.ts).toLocaleString();
+    const sd = el('td'); sd.append(el('span', 'side ' + (sell ? 's' : 'b'), sell ? 'Sell' : 'Buy'));
     const cc = el('td'), cw = el('span', 'coincell'); cw.append(avatar(b), el('span', 'mono', '$' + b.symbol)); cc.append(cw);
-    const amt = el('td', 'r mono'); amt.append(el('span', 'sol', '+' + sol3(b.sol) + ' SOL'));
-    const bt = el('td', 'mono'); bt.append(ext(el('a', '', short(b.sig)), 'https://solscan.io/tx/' + b.sig));
-    const bn = el('td', 'mono');
-    if (b.burnSig) bn.append(ext(el('a', '', short(b.burnSig)), 'https://solscan.io/tx/' + b.burnSig)); else bn.textContent = burn ? 'pending' : 'held';
-    tr.append(tm, cc, amt, bt, bn); rows.append(tr);
+    const amt = el('td', 'r mono'); amt.append(el('span', sell ? 'neg' : 'sol', (sell ? '−' : '+') + sol3(b.sol)));
+    const tk = el('td', 'r mono', b.tokens > 0 ? Math.round(b.tokens).toLocaleString('en-US') : '–');
+    const tx = el('td', 'mono'); tx.append(ext(el('a', '', short(b.sig)), 'https://solscan.io/tx/' + b.sig));
+    tr.append(tm, sd, cc, amt, tk, tx); rows.append(tr);
   }
-  const last = buys[0];
-  $('lastBuy').replaceChildren(...(last ? ['$' + last.symbol + ' ', Object.assign(el('span', 'sol'), { textContent: '+' + sol3(last.sol) + ' SOL' }), ' · ' + ago(last.ts)] : ['none yet']));
+  const last = trades[0];
+  $('lastBuy').replaceChildren(...(last ? [(last.side === 'sell' ? 'Sell ' : 'Buy ') + '$' + last.symbol + ' ', Object.assign(el('span', last.side === 'sell' ? 'neg' : 'sol'), { textContent: (last.side === 'sell' ? '−' : '+') + sol3(last.sol) + ' SOL' }), ' · ' + ago(last.ts)] : ['none yet']));
   if (last && lastSeenBuy && last.sig !== lastSeenBuy) kick();
   lastSeenBuy = last ? last.sig : lastSeenBuy;
   tick();
 }
 function tick() {
-  const n = $('nextBuy'), at = data && data.nextCycleAt;
-  if (!at || data.snapshot) { n.textContent = 'every ' + ((data && data.config && data.config.cycleMinutes) || 10) + ' min'; return; }
+  const n = $('nextBuy'), at = data && data.nextBeatAt;
+  if (!at || data.snapshot) { n.textContent = 'every ' + ((data && data.config && data.config.pulseSeconds) || 30) + 's'; return; }
   const s = Math.max(0, Math.round((at - Date.now()) / 1000));
   n.textContent = 'in ' + String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0');
 }
@@ -332,14 +330,14 @@ addEventListener('scroll', () => $('top').classList.toggle('scrolled', scrollY >
 render(SNAPSHOT); load(); setInterval(load, 10000); setInterval(tick, 1000);
 
 // Pages: /, /how, /coins and /buys. Switching pages doesn't reload; the data keeps updating underneath.
-const PAGES = { '/': 'home', '/how': 'how', '/coins': 'coins', '/buys': 'buys' };
+const PAGES = { '/': 'home', '/how': 'how', '/coins': 'coins', '/trades': 'trades', '/buys': 'trades' };
 function show(path) {
   const page = PAGES[path.replace(/\/+$/, '') || '/'] || 'home';
   document.querySelectorAll('[data-page]').forEach((s) => s.classList.toggle('on', s.dataset.page === page));
   document.querySelectorAll('.nav a').forEach((a) => {
     if (a.getAttribute('href') === '/' + page) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
   });
-  document.title = { home: 'Lifeline', how: 'How it works · Lifeline', coins: 'Coins · Lifeline', buys: 'Buys · Lifeline' }[page];
+  document.title = { home: 'Lifeline', how: 'How it works · Lifeline', coins: 'Coins · Lifeline', trades: 'Trades · Lifeline' }[page];
   scrollTo(0, 0);
   if (page === 'home' && still) requestAnimationFrame(draw);
 }
