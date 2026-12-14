@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 240" preserveAspectRatio="none">
+  <!-- The trench floor under every page: two rock walls dropping into a trench, a faint light at the bottom. -->
+  <defs>
+    <radialGradient id="lamp" cx="720" cy="246" r="420" gradientUnits="userSpaceOnUse" gradientTransform="matrix(1 0 0 .42 0 142.7)">
+      <stop offset="0" stop-color="#F2A900" stop-opacity=".34"/>
+      <stop offset=".35" stop-color="#F2A900" stop-opacity=".08"/>
+      <stop offset="1" stop-color="#F2A900" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="far" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#082730"/>
+      <stop offset="1" stop-color="#041519"/>
+    </linearGradient>
+  </defs>
+  <!-- far walls -->
+  <path fill="url(#far)" d="M0 74 L70 80 L130 77 L196 92 L262 88 L330 104 L392 100 L452 122 L512 118 L566 140 L612 150 L652 172 L690 192 L720 204 L752 190 L792 170 L840 156 L896 150 L950 128 L1012 132 L1078 110 L1140 114 L1210 94 L1278 98 L1350 82 L1440 86 L1440 240 L0 240 Z"/>
+  <!-- the light at the bottom, over the far walls and the water above them -->
+  <rect x="0" y="0" width="1440" height="240" fill="url(#lamp)"/>
+  <path fill="none" stroke="#C2EEF0" stroke-opacity=".1" stroke-width="1" vector-effect="non-scaling-stroke" d="M0 74 L70 80 L130 77 L196 92 L262 88 L330 104 L392 100 L452 122 L512 118 L566 140 L612 150 L652 172 L690 192 L720 204 L752 190 L792 170 L840 156 L896 150 L950 128 L1012 132 L1078 110 L1140 114 L1210 94 L1278 98 L1350 82 L1440 86"/>
+  <!-- near walls: the same colour as the floor below, with the lamp catching their edges -->
+  <path fill="#02090B" d="M0 132 L64 138 L128 134 L188 150 L250 146 L312 164 L372 160 L430 178 L486 176 L538 194 L584 204 L626 222 L664 240 L776 240 L812 224 L852 206 L904 196 L960 182 L1020 178 L1084 160 L1150 164 L1214 146 L1290 150 L1362 134 L1440 138 L1440 240 L0 240 Z"/>
+  <path fill="none" stroke="#F2A900" stroke-opacity=".2" stroke-width="1" vector-effect="non-scaling-stroke" d="M430 178 L486 176 L538 194 L584 204 L626 222 L664 240"/>
+  <path fill="none" stroke="#F2A900" stroke-opacity=".2" stroke-width="1" vector-effect="non-scaling-stroke" d="M776 240 L812 224 L852 206 L904 196 L960 182 L1020 178"/>
+  <path fill="none" stroke="#C2EEF0" stroke-opacity=".07" stroke-width="1" vector-effect="non-scaling-stroke" d="M0 132 L64 138 L128 134 L188 150 L250 146 L312 164 L372 160 L430 178"/>
+  <path fill="none" stroke="#C2EEF0" stroke-opacity=".07" stroke-width="1" vector-effect="non-scaling-stroke" d="M1020 178 L1084 160 L1150 164 L1214 146 L1290 150 L1362 134 L1440 138"/>
+</svg>

@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>reset · Explore</title>
+<meta name="description" content="Every coin launched on reset, read live from Solana.">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="assets/fonts/flap.woff" as="font" type="font/woff" crossorigin>
+<link rel="stylesheet" href="assets/reset.css">
+<link rel="modulepreload" href="js/sea.js">
+</head>
+<body data-page="explore">
+<script type="module" async>import{dive}from"./js/sea.js";dive(document.body.dataset.page)</script>
+<header class="top">
+  <div class="pill">
+    <a class="brand" href="./" aria-label="reset, home"><span class="logo-ico" aria-hidden="true"></span><span class="wordmark">reset</span></a>
+    <nav aria-label="Main">
+      <a href="launch.html">Launch</a>
+      <a href="explore.html" aria-current="page">Explore</a>
+      <a class="opt" href="stats.html">Stats</a>
+      <a class="opt" href="./#reset" data-house>$RESET</a>
+      <a class="opt" href="how.html">How it works</a>
+    </nav>
+    <a class="ico-btn" href="https://x.com/resetonmeteora" target="_blank" rel="noopener" aria-label="reset on X (@resetonmeteora)"><img src="assets/x.png" alt="" onerror="this.remove()"><b aria-hidden="true">𝕏</b></a>
+    <button class="wallet" id="wallet" type="button">Connect wallet</button>
+    <script>/* show the wallet this tab was connected with on the last page, before anything else loads */try{var w=sessionStorage.getItem("reset:wallet"),b=document.getElementById("wallet");if(w){b.textContent=w;b.classList.add("on")}}catch(e){}</script>
+  </div>
+</header>
+<div class="note-bar" id="note" hidden><div></div></div>
+
+<main class="wrap">
+  <section class="head">
+    <div class="crumb lbl"><a href="./">reset</a><span>/</span><span>explore</span></div>
+    <h1>Every coin</h1>
+    <p class="sub">Everything launched on reset. Names, pictures and prices are read live from Solana, so a rename shows up here as soon as it lands.</p>
+  </section>
+
+  <div class="board-tools">
+    <div class="tabs" role="tablist" aria-label="Which coins">
+      <button type="button" role="tab" data-tab="trending" aria-selected="true">Trending</button>
+      <button type="button" role="tab" data-tab="ath" aria-selected="false">ATH</button>
+      <button type="button" role="tab" data-tab="new" aria-selected="false">New</button>
+      <button type="button" role="tab" data-tab="final" aria-selected="false">Final stretch</button>
+      <button type="button" role="tab" data-tab="grad" aria-selected="false">Graduated</button>
+    </div>
+    <div class="pair-dd" id="pairDd">
+      <button type="button" class="pair-sel" id="pairSel" aria-haspopup="listbox" aria-expanded="false" value=""><span id="pairSelT">All pairings</span></button>
+      <ul class="pair-menu" id="pairMenu" role="listbox" aria-label="Paired with" hidden></ul>
+    </div>
+    <span class="lbl live-n" id="count"></span>
+    <label class="search">
+      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="7" cy="7" r="5"/><path d="m11 11 3.5 3.5"/></svg>
+      <span class="sr">Search coins</span><input id="q" placeholder="Search name, ticker or CA" spellcheck="false" autocomplete="off">
+    </label>
+  </div>
+
+  <div class="grid" id="coins" aria-live="polite"></div>
+  <div class="empty" id="empty" hidden><b>No coins yet.</b><span>Launched coins show up here.</span></div>
+</main>
+
+<footer class="foot"><div class="wrap">
+  <div class="foot-bar">
+    <a class="foot-brand" href="./" aria-label="reset, home"><span class="logo-ico" aria-hidden="true"></span><span class="wordmark">reset</span><span class="tag">reset the trenches.</span></a>
+    <nav class="foot-links" aria-label="More">
+      <a href="launch.html">Launch a coin</a><a href="explore.html">Explore</a><a href="stats.html">Stats</a>
+    </nav>
+  </div>
+</div></footer>
+
+<script type="module" src="js/explore.js"></script>
+</body>
+</html>

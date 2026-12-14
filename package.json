@@ -1,18 +1,28 @@
 {
-  "name": "lifeline",
-  "version": "1.0.0",
+  "name": "reset-launchpad",
   "private": true,
   "type": "module",
-  "description": "Lifeline: $LIFELINE creator fees keep Heartbeat coins trading. Buys every beat, sells part back, keeps the rest.",
   "engines": {
     "node": ">=20"
   },
   "scripts": {
-    "start": "node lifeline.mjs",
-    "test": "node test.mjs"
+    "start": "node bot/index.js",
+    "test": "node --test tests/server.test.mjs tests/bot.test.mjs tests/browser.test.mjs tests/ui.test.mjs"
   },
   "dependencies": {
-    "@solana/web3.js": "^1.98.0",
-    "bs58": "^6.0.0"
+    "@meteora-ag/dynamic-bonding-curve-sdk": "2.0.1",
+    "@solana/web3.js": "1.99.0",
+    "bn.js": "5.2.1"
+  },
+  "overrides": {
+    "rpc-websockets": "9.3.8"
+  },
+  "pnpm": {
+    "overrides": {
+      "rpc-websockets": "9.3.8"
+    }
+  },
+  "resolutions": {
+    "rpc-websockets": "9.3.8"
   }
 }

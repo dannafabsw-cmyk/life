@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<script>/* the Vercel address is the admin panel: vercel.json serves it at /, and this covers the case where that rule didn't apply */if(/\.vercel\.app$/.test(location.hostname)&&location.pathname==="/")location.replace("admin.html")</script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>reset · reset the trenches</title>
+<meta name="description" content="A Solana launchpad on Meteora. Fair from block0: the dev buys 4% at most and block0 snipers pay a 50% tax. Name, ticker and picture can change later, same CA.">
+<meta property="og:title" content="reset · reset the trenches">
+<meta property="og:description" content="A fair launch on Meteora, and a coin that can change its name, ticker and picture with the same CA.">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="assets/fonts/flap.woff" as="font" type="font/woff" crossorigin>
+<link rel="stylesheet" href="assets/reset.css">
+<link rel="modulepreload" href="js/sea.js">
+</head>
+<body data-page="home">
+<script type="module" async>import{dive}from"./js/sea.js";dive(document.body.dataset.page)</script>
+<header class="top">
+  <div class="pill">
+    <a class="brand" href="./" aria-label="reset, home"><span class="logo-ico" aria-hidden="true"></span><span class="wordmark">reset</span></a>
+    <nav aria-label="Main">
+      <a href="launch.html">Launch</a>
+      <a href="explore.html">Explore</a>
+      <a class="opt" href="stats.html">Stats</a>
+      <a class="opt" href="./#reset" data-house>$RESET</a>
+      <a class="opt" href="how.html">How it works</a>
+    </nav>
+    <a class="ico-btn" href="https://x.com/resetonmeteora" target="_blank" rel="noopener" aria-label="reset on X (@resetonmeteora)"><img src="assets/x.png" alt="" onerror="this.remove()"><b aria-hidden="true">𝕏</b></a>
+    <button class="wallet" id="wallet" type="button">Connect wallet</button>
+    <script>/* show the wallet this tab was connected with on the last page, before anything else loads */try{var w=sessionStorage.getItem("reset:wallet"),b=document.getElementById("wallet");if(w){b.textContent=w;b.classList.add("on")}}catch(e){}</script>
+  </div>
+</header>
+<div class="note-bar" id="note" hidden><div></div></div>
+
+<main class="wrap">
+  <section class="hero">
+    <div class="intro">
+      <div class="lbl ink"><span class="sq red"></span>Built on Meteora</div>
+      <h1>Reset the trenches.</h1>
+      <p class="sub">Fair launches on Meteora.</p>
+      <div class="btns">
+        <a class="btn dark arrow" href="launch.html">Launch a coin</a>
+        <a class="btn line arrow" href="explore.html">Explore coins</a>
+      </div>
+      <div class="house" id="reset">
+        <span class="coin-ico" id="houseImg"></span>
+        <span class="house-tk" id="houseTk" aria-label="$RESET"><span class="dollar" aria-hidden="true">$</span><b id="houseSym" aria-hidden="true">RESET</b></span>
+        <button class="chip" id="houseCopy" type="button" aria-disabled="true">CA soon</button>
+      </div>
+    </div>
+    <div class="strip">
+      <div><span class="lbl">Starts at</span><b>$5K</b></div>
+      <div><span class="lbl">Dev buy</span><b>4% max</b></div>
+      <div><span class="lbl">Block0</span><b class="red">50% tax</b></div>
+      <div><span class="lbl">Name, ticker, picture</span><b>Changeable</b></div>
+      <div><span class="lbl">Trading fees</span><b>40% to holders</b></div>
+    </div>
+  </section>
+
+
+  <section aria-labelledby="h-live">
+    <div class="sec-h"><h2 class="lbl ink" id="h-live"><span class="sq green"></span>Top coin</h2><a class="lbl arrow" href="explore.html">All coins </a></div>
+    <table class="tbl">
+      <thead><tr><th>Token</th><th class="hide-s">Status</th><th>Market cap</th><th class="hide-m">Fees paid</th><th class="hide-s">Curve</th><th class="hide-m">Fee</th><th><span class="sr">Open</span></th></tr></thead>
+      <tbody id="live"></tbody>
+    </table>
+    <div class="empty" id="liveEmpty" hidden><b>No coins yet.</b><span>The biggest coin launched here shows up here.</span></div>
+  </section>
+
+  <section id="how" aria-labelledby="h-how">
+    <div class="sec-h"><h2 class="lbl ink" id="h-how"><span class="sq"></span>How it works</h2></div>
+    <div class="sec-title" id="fees"><h3 class="big">Holders and the dev both win.</h3><p>Every trade after block0 pays a 1% fee. Most of it goes back to the people around the coin: the ones holding it and the one who launched it.</p></div>
+    <div class="split-card"><div data-split></div></div>
+    <p class="more"><a class="btn line arrow" href="how.html">How it works, in full</a></p>
+  </section>
+</main>
+
+<footer class="foot"><div class="wrap">
+  <div class="foot-bar">
+    <a class="foot-brand" href="./" aria-label="reset, home"><span class="logo-ico" aria-hidden="true"></span><span class="wordmark">reset</span><span class="tag">reset the trenches.</span></a>
+    <nav class="foot-links" aria-label="More">
+      <a href="launch.html">Launch a coin</a><a href="explore.html">Explore</a><a href="stats.html">Stats</a>
+    </nav>
+  </div>
+</div></footer>
+
+<script type="module" src="js/home.js"></script>
+</body>
+</html>

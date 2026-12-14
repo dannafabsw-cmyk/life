@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>reset · Coin</title>
+<meta name="description" content="A coin launched on reset: its market, how it changes, and every name it has had.">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="assets/fonts/flap.woff" as="font" type="font/woff" crossorigin>
+<link rel="stylesheet" href="assets/reset.css">
+<link rel="modulepreload" href="js/sea.js">
+</head>
+<body data-page="coin">
+<script type="module" async>import{dive}from"./js/sea.js";dive(document.body.dataset.page)</script>
+<header class="top">
+  <div class="pill">
+    <a class="brand" href="./" aria-label="reset, home"><span class="logo-ico" aria-hidden="true"></span><span class="wordmark">reset</span></a>
+    <nav aria-label="Main">
+      <a href="launch.html">Launch</a>
+      <a href="explore.html">Explore</a>
+      <a class="opt" href="stats.html">Stats</a>
+      <a class="opt" href="./#reset" data-house>$RESET</a>
+      <a class="opt" href="how.html">How it works</a>
+    </nav>
+    <a class="ico-btn" href="https://x.com/resetonmeteora" target="_blank" rel="noopener" aria-label="reset on X (@resetonmeteora)"><img src="assets/x.png" alt="" onerror="this.remove()"><b aria-hidden="true">𝕏</b></a>
+    <button class="wallet" id="wallet" type="button">Connect wallet</button>
+    <script>/* show the wallet this tab was connected with on the last page, before anything else loads */try{var w=sessionStorage.getItem("reset:wallet"),b=document.getElementById("wallet");if(w){b.textContent=w;b.classList.add("on")}}catch(e){}</script>
+  </div>
+</header>
+<div class="note-bar" id="note" hidden><div></div></div>
+
+<main class="wrap" id="main">
+  <section class="coin-head">
+    <div>
+      <div class="crumb lbl"><a href="explore.html">explore</a><span>/</span><span id="crumbT">coin</span></div>
+      <div class="status-line"><span class="lbl ink" id="statusL"><span class="sq green"></span>Bonding</span><span class="lbl" id="meta"></span></div>
+      <h1 id="name">Loading…</h1>
+      <div class="tick"><span class="sym" id="sym"></span><button class="chip cp" id="copyCa" type="button">Copy CA</button><span class="pair-chip" id="pairChip" hidden></span></div>
+      <a class="was" id="was" href="#histP" hidden></a>
+    </div>
+    <div class="bigimg" id="img" role="img" aria-label="Coin picture"></div>
+  </section>
+
+
+  <section class="stats" aria-label="Market">
+    <div><div class="lbl">Market cap</div><div class="v" id="mcap">—</div></div>
+    <div><div class="lbl">Price</div><div class="v" id="price">—</div></div>
+    <div><div class="lbl" id="raisedL">Fees paid</div><div class="v" id="raised">—</div></div>
+    <div><div class="lbl" id="feeL">Trading fee</div><div class="v" id="fee">—</div></div>
+    <div><div class="lbl" id="modeL">Changed by</div><div class="v" id="modeV">—</div></div>
+  </section>
+  <section class="progress" id="curve" aria-label="Bonding curve">
+    <div class="row"><span class="lbl ink">Bonding curve</span><span class="lbl ink" id="curveV">—</span></div>
+    <div class="bar"><i id="curveBar"></i></div>
+    <div class="row foot-row"><span class="lbl" id="curveL"></span><span class="lbl" id="curveR"></span></div>
+  </section>
+
+  <section class="chart" id="chart" aria-label="Price chart"><div class="ph">Loading the chart…</div></section>
+
+  <div class="coin-body">
+    <div><section class="panel" id="change" aria-labelledby="chH"></section></div>
+    <div class="side">
+      <section class="panel st-burn" id="burn" hidden aria-labelledby="bH"></section>
+      <section class="panel" id="claim" aria-labelledby="cH" hidden></section>
+      <section class="panel" id="pay" aria-labelledby="pH" hidden></section>
+      <section class="panel" id="histP" aria-labelledby="hH"><h3 class="lbl ink" id="hH">History</h3><ul class="hist" id="hist"></ul></section>
+      <section class="panel" aria-labelledby="oH"><h3 class="lbl ink" id="oH">On-chain</h3><div class="rec" id="addr"></div></section>
+    </div>
+  </div>
+</main>
+
+<footer class="foot"><div class="wrap">
+  <div class="foot-bar">
+    <a class="foot-brand" href="./" aria-label="reset, home"><span class="logo-ico" aria-hidden="true"></span><span class="wordmark">reset</span><span class="tag">reset the trenches.</span></a>
+    <nav class="foot-links" aria-label="More">
+      <a href="launch.html">Launch a coin</a><a href="explore.html">Explore</a><a href="stats.html">Stats</a>
+    </nav>
+  </div>
+</div></footer>
+
+<script type="module" src="js/coin.js"></script>
+</body>
+</html>

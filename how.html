@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>reset · How it works</title>
+<meta name="description" content="How reset works: a fair start on Meteora, a 1% fee that pays holders and the dev, and coins that holders can change on the same CA.">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="assets/fonts/flap.woff" as="font" type="font/woff" crossorigin>
+<link rel="stylesheet" href="assets/reset.css">
+<link rel="modulepreload" href="js/sea.js">
+</head>
+<body data-page="how">
+<script type="module" async>import{dive}from"./js/sea.js";dive(document.body.dataset.page)</script>
+<header class="top">
+  <div class="pill">
+    <a class="brand" href="./" aria-label="reset, home"><span class="logo-ico" aria-hidden="true"></span><span class="wordmark">reset</span></a>
+    <nav aria-label="Main">
+      <a href="launch.html">Launch</a>
+      <a href="explore.html">Explore</a>
+      <a class="opt" href="stats.html">Stats</a>
+      <a class="opt" href="./#reset" data-house>$RESET</a>
+      <a class="opt" href="how.html" aria-current="page">How it works</a>
+    </nav>
+    <a class="ico-btn" href="https://x.com/resetonmeteora" target="_blank" rel="noopener" aria-label="reset on X (@resetonmeteora)"><img src="assets/x.png" alt="" onerror="this.remove()"><b aria-hidden="true">𝕏</b></a>
+    <button class="wallet" id="wallet" type="button">Connect wallet</button>
+    <script>/* show the wallet this tab was connected with on the last page, before anything else loads */try{var w=sessionStorage.getItem("reset:wallet"),b=document.getElementById("wallet");if(w){b.textContent=w;b.classList.add("on")}}catch(e){}</script>
+  </div>
+</header>
+<div class="note-bar" id="note" hidden><div></div></div>
+
+<main class="wrap">
+  <section class="head">
+    <div class="crumb lbl"><a href="./">reset</a><span>/</span><span>how it works</span></div>
+    <h1>How it works</h1>
+    <p class="sub">reset is a launchpad on Meteora where holders and the dev both win. Every coin starts fair, every trade pays both of them, and holders can bring the coin a new name, ticker and picture on the same CA.</p>
+    <nav class="toc" aria-label="On this page">
+      <a class="chip" href="#fees">Fees</a>
+      <a class="chip" href="#payouts">Holder payouts</a>
+      <a class="chip" href="#fair">A fair start</a>
+      <a class="chip" href="#deployer">One deployer</a>
+      <a class="chip" href="#changes">Changes</a>
+      <a class="chip" href="#reset-coin">$RESET</a>
+    </nav>
+  </section>
+
+  <section id="fees" aria-labelledby="h-fees">
+    <div class="sec-h"><h2 class="lbl ink" id="h-fees"><span class="sq"></span>Fees</h2></div>
+    <div class="sec-title"><h3 class="big">Holders and the dev both win.</h3><p>Every trade after block0 pays a 1% fee. Most of it goes back to the people around the coin: the ones holding it and the one who launched it.</p></div>
+    <div class="split-card"><div data-split></div></div>
+    <div class="duo">
+      <div>
+        <h4>For holders</h4>
+        <p>40% of every fee goes to the people holding the coin, every hour, by how much each holds. A buy counts once it’s held for 3 minutes. <a href="#payouts">How payouts work</a></p>
+      </div>
+      <div>
+        <h4>For the dev</h4>
+        <p>30% of every fee, claimed any time on Meteora or Axiom. After migration, the dev’s share of the locked liquidity keeps earning. The dev also has the final say on any change to the name, ticker or picture.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="payouts" aria-labelledby="h-payouts">
+    <div class="sec-h"><h2 class="lbl ink" id="h-payouts"><span class="sq"></span>Holder payouts</h2></div>
+    <div class="sec-title"><h3 class="big">Hold it, get paid.</h3><p>40% of every coin’s trading fees goes to the people holding it, every hour, straight to their wallets. Nothing to claim.</p></div>
+    <ul class="facts" aria-label="Payouts at a glance">
+      <li><span class="lbl">Buy in with</span><b>$20 or more</b><span>Of the coin, to start earning.</span></li>
+      <li><span class="lbl">For at least</span><b>3 minutes</b><span>Bought and sold within 3 minutes? It earns nothing.</span></li>
+      <li><span class="lbl">Paid</span><b>Every hour</b><span>Shared by how much each wallet holds.</span></li>
+      <li><span class="lbl">Sent once</span><b>$3 is owed</b><span>Smaller amounts wait and add up.</span></li>
+    </ul>
+    <p class="fine">Paid in wrapped SOL, or in the coin’s pairing token. If you sell out before your rewards are sent, they’re shared with the people still holding. The dev’s and reset’s wallets are left out.</p>
+  </section>
+
+  <section id="fair" aria-labelledby="h-fair">
+    <div class="sec-h"><h2 class="lbl ink" id="h-fair"><span class="sq"></span>A fair start</h2></div>
+    <div class="sec-title"><h3 class="big">A fair start.</h3><p>The same rules on every coin, set on-chain when it launches.</p></div>
+    <div class="spec">
+      <div class="spec-row"><div class="lbl ink">Dev buy</div><div class="v">4% max</div><div class="d">The dev can buy up to 4% of the supply, inside the launch transaction, at the normal fee.</div></div>
+      <div class="spec-row"><div class="lbl ink">Block0</div><div class="v v-red">50% tax</div><div class="d">Every other buy in the launch block pays a 50% fee. Snipers and bundles pay it, and it goes to reset and Meteora, never to the dev.</div></div>
+      <div class="spec-row"><div class="lbl ink">Starting market cap</div><div class="v">$5K<small>on every coin</small></div><div class="d">Every coin opens at a $5K market cap, set from SOL’s price the moment it launches.</div></div>
+      <div class="spec-row"><div class="lbl ink">Graduation</div><div class="v">Same as pump.fun</div><div class="d">The curve fills at the same market cap as pump.fun’s, read from pump.fun itself, and the coin moves to a Meteora pool.</div></div>
+      <div class="spec-row"><div class="lbl ink">Liquidity</div><div class="v">Locked forever</div><div class="d">After graduation the liquidity is locked for good, and its fees split the same way as the curve’s.</div></div>
+    </div>
+    <div class="fill" id="fill" hidden aria-labelledby="h-fill">
+      <h4 id="h-fill">Filling the curve</h4>
+      <p id="fillLede"></p>
+      <div class="bb-wrap">
+        <table class="bb">
+          <thead><tr><th></th><th class="r">Starts at</th><th class="r">Graduates at</th><th class="r">SOL to fill</th></tr></thead>
+          <tbody id="fillRows"></tbody>
+        </table>
+      </div>
+      <p class="hint" id="fillNote"></p>
+    </div>
+  </section>
+
+  <section id="deployer" aria-labelledby="h-deployer">
+    <div class="sec-h"><h2 class="lbl ink" id="h-deployer"><span class="sq"></span>One deployer</h2></div>
+    <div class="sec-title"><h3 class="big">One wallet deploys every coin.</h3><p>Every launch on reset is deployed from the same wallet, to make launches as fair as possible and to reduce vamps. Nothing changes for the dev.</p></div>
+    <div class="duo">
+      <div>
+        <h4>Why</h4>
+        <p>The market rewards certain deployer wallets, which gives those wallets an unfair edge over everyone else. Deploying every coin from one wallet takes that edge away and makes launches as fair as possible.</p>
+      </div>
+      <div>
+        <h4>What the dev keeps</h4>
+        <p>Everything. It works just like deploying it yourself, it only shows reset’s wallet. You buy with your own wallet, claim your 30% of every fee on Meteora or Axiom any time, and have the final say on every change.</p>
+      </div>
+    </div>
+    <ul class="facts" aria-label="Who has what">
+      <li><span class="lbl">Shows as deployer</span><b>reset’s wallet</b><span>On Axiom, Solscan and every other site.</span></li>
+      <li><span class="lbl">Dev buy</span><b>Your wallet</b><span>Paid from and held in the wallet you launch with.</span></li>
+      <li><span class="lbl">Creator fees</span><b>Your wallet</b><span>Your 30% of every fee, claimed on Meteora or Axiom.</span></li>
+      <li><span class="lbl">reset’s wallet can</span><b>Nothing</b><span>No minting, freezing, moving liquidity or touching your fees.</span></li>
+    </ul>
+  </section>
+
+  <section id="changes" aria-labelledby="h-changes">
+    <div class="sec-h"><h2 class="lbl ink" id="h-changes"><span class="sq"></span>Changes</h2></div>
+    <div class="sec-title"><h3 class="big">How a coin changes.</h3><p>Anyone can propose a new name, ticker or picture with a deposit, and the dev has the final say. Only the coin’s metadata changes, on-chain. The CA, supply, pool and fees stay the same.</p></div>
+    <div class="spec">
+      <div class="spec-row">
+        <div class="lbl ink">1 · Propose</div>
+        <div class="v">The change, its proof, a reason.<small>Name, ticker, picture: any of them.</small></div>
+        <div class="d">Write the change: a new name, ticker or picture, one, two or all three; the rest stays as it is. If it follows another coin, paste that coin’s CA as the proof (any Solana coin, on pump.fun, Meteora or anywhere) and fill the change in from it with one click. The proof is optional. Either way, give a reason.</div>
+      </div>
+      <div class="spec-row">
+        <div class="lbl ink">2 · Deposit</div>
+        <div class="v">3.5 SOL.<small>Always sent back.</small></div>
+        <div class="d">Proposing takes a 3.5 SOL deposit, so only people who mean it propose. It goes back to the same wallet whatever the dev decides, also if the dev doesn’t decide within 24 hours.</div>
+      </div>
+      <div class="spec-row">
+        <div class="lbl ink">3 · The dev decides</div>
+        <div class="v">Approve or reject.<small>Within 24 hours.</small></div>
+        <div class="d">The dev sees the change, the reason, and any other coins with the same ticker or name, biggest first, to tell the real one from a copy. Nothing changes unless the dev approves.</div>
+      </div>
+      <div class="spec-row">
+        <div class="lbl ink">4 · On-chain</div>
+        <div class="v">Metadata updated.<small>Same CA.</small></div>
+        <div class="d">reset updates the coin’s on-chain metadata, so wallets, explorers and trading apps show the new name, ticker and picture as they refresh. The coin’s page keeps every change with its reason, its source and a Solscan link to the transaction.</div>
+      </div>
+    </div>
+  </section>
+
+  <section id="reset-coin" aria-labelledby="h-reset">
+    <div class="sec-h"><h2 class="lbl ink" id="h-reset"><span class="sq"></span>$RESET</h2></div>
+    <div class="sec-title"><h3 class="big">$RESET.</h3><p>reset’s own coin. Every coin launched here feeds it.</p></div>
+    <div class="spec">
+      <div class="spec-row"><div class="lbl ink">Buyback &amp; burn</div><div class="v">10% of every fee</div><div class="d">On every coin launched here, 10% of the trading fee buys $RESET on the market and burns it.</div></div>
+      <div class="spec-row"><div class="lbl ink">Block0 tax</div><div class="v">Goes to reset</div><div class="d">The 50% tax that snipers and bundles pay in the launch block goes to reset.</div></div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="foot"><div class="wrap">
+  <div class="foot-bar">
+    <a class="foot-brand" href="./" aria-label="reset, home"><span class="logo-ico" aria-hidden="true"></span><span class="wordmark">reset</span><span class="tag">reset the trenches.</span></a>
+    <nav class="foot-links" aria-label="More">
+      <a href="launch.html">Launch a coin</a><a href="explore.html">Explore</a><a href="stats.html">Stats</a>
+    </nav>
+  </div>
+</div></footer>
+
+<script type="module" src="js/how.js"></script>
+</body>
+</html>

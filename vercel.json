@@ -1,0 +1,82 @@
+{
+  "git": {
+    "deploymentEnabled": {
+      "meta": false
+    }
+  },
+  "functions": {
+    "api/launch.js": {
+      "maxDuration": 60
+    },
+    "api/proposals.js": {
+      "maxDuration": 60
+    },
+    "api/coins.js": {
+      "maxDuration": 30
+    },
+    "api/meta.js": {
+      "maxDuration": 30
+    },
+    "api/config.js": {
+      "maxDuration": 30
+    },
+    "api/admin.js": {
+      "maxDuration": 60
+    },
+    "api/chart.js": {
+      "maxDuration": 15
+    },
+    "api/token.js": {
+      "maxDuration": 15
+    },
+    "api/stats.js": {
+      "maxDuration": 30
+    }
+  },
+  "routes": [
+    {
+      "src": "^/(.*)$",
+      "has": [
+        {
+          "type": "host",
+          "value": {
+            "suf": ".vercel.app"
+          }
+        }
+      ],
+      "headers": {
+        "X-Robots-Tag": "noindex, nofollow"
+      },
+      "continue": true
+    },
+    {
+      "src": "^/admin\\.html$",
+      "headers": {
+        "X-Robots-Tag": "noindex, nofollow",
+        "Cache-Control": "no-store"
+      },
+      "continue": true
+    },
+    {
+      "src": "^/$",
+      "has": [
+        {
+          "type": "host",
+          "value": {
+            "suf": ".vercel.app"
+          }
+        }
+      ],
+      "headers": {
+        "Cache-Control": "no-store"
+      },
+      "dest": "/admin.html"
+    }
+  ],
+  "crons": [
+    {
+      "path": "/api/stats",
+      "schedule": "55 23 * * *"
+    }
+  ]
+}

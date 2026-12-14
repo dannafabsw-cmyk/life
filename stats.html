@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>reset · Stats</title>
+<meta name="description" content="Where reset’s trading fees go: paid to holders, earned by devs, $RESET bought back and burned. Read from every coin’s Meteora pool.">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="assets/fonts/flap.woff" as="font" type="font/woff" crossorigin>
+<link rel="stylesheet" href="assets/reset.css">
+<link rel="modulepreload" href="js/sea.js">
+</head>
+<body data-page="stats">
+<script type="module" async>import{dive}from"./js/sea.js";dive(document.body.dataset.page)</script>
+<header class="top">
+  <div class="pill">
+    <a class="brand" href="./" aria-label="reset, home"><span class="logo-ico" aria-hidden="true"></span><span class="wordmark">reset</span></a>
+    <nav aria-label="Main">
+      <a href="launch.html">Launch</a>
+      <a href="explore.html">Explore</a>
+      <a class="opt" href="stats.html" aria-current="page">Stats</a>
+      <a class="opt" href="./#reset" data-house>$RESET</a>
+      <a class="opt" href="how.html">How it works</a>
+    </nav>
+    <a class="ico-btn" href="https://x.com/resetonmeteora" target="_blank" rel="noopener" aria-label="reset on X (@resetonmeteora)"><img src="assets/x.png" alt="" onerror="this.remove()"><b aria-hidden="true">𝕏</b></a>
+    <button class="wallet" id="wallet" type="button">Connect wallet</button>
+    <script>/* show the wallet this tab was connected with on the last page, before anything else loads */try{var w=sessionStorage.getItem("reset:wallet"),b=document.getElementById("wallet");if(w){b.textContent=w;b.classList.add("on")}}catch(e){}</script>
+  </div>
+</header>
+<div class="note-bar" id="note" hidden><div></div></div>
+
+<main class="wrap">
+  <section class="head">
+    <div class="crumb lbl"><a href="./">reset</a><span>/</span><span>stats</span></div>
+    <h1>Stats</h1>
+    <p class="sub">Where reset’s trading fees go. Every number is read from each coin’s Meteora pool, the payout bot’s record and Solana. Dollar values are at today’s SOL price.</p>
+  </section>
+
+  <section class="st-cards" id="cards" aria-label="Where the fees go">
+    <div class="st-card ph"></div><div class="st-card ph"></div><div class="st-card ph"></div><div class="st-card ph"></div>
+  </section>
+  <section class="st-row" id="counts" aria-label="Coins"></section>
+
+  <section class="st-burn panel" id="burn" hidden aria-labelledby="bH"></section>
+
+  <section class="panel st-daily" aria-labelledby="dH">
+    <div class="st-dh">
+      <div><h2 id="dH">Daily fees</h2><p class="lede">Every fee traders paid on coins launched here, day by day (UTC). Hover or tap a day.</p></div>
+      <div class="pc-tabs" id="dTabs" role="group" aria-label="Days shown"><button type="button" data-n="7" aria-pressed="true">7D</button><button type="button" data-n="30" aria-pressed="false">30D</button><button type="button" data-n="0" aria-pressed="false">All</button></div>
+    </div>
+    <div class="st-dnow"><b id="dTotal">—</b><span id="dWhen"></span></div>
+    <div class="st-plot" id="dPlot"></div>
+    <p class="hint" id="dMsg"></p>
+  </section>
+</main>
+
+<footer class="foot"><div class="wrap">
+  <div class="foot-bar">
+    <a class="foot-brand" href="./" aria-label="reset, home"><span class="logo-ico" aria-hidden="true"></span><span class="wordmark">reset</span><span class="tag">reset the trenches.</span></a>
+    <nav class="foot-links" aria-label="More">
+      <a href="launch.html">Launch a coin</a><a href="explore.html">Explore</a><a href="stats.html">Stats</a>
+    </nav>
+  </div>
+</div></footer>
+
+<script type="module" src="js/stats.js"></script>
+</body>
+</html>
